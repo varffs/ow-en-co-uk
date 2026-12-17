@@ -1,11 +1,19 @@
 import { nextReady } from '../lib/slides';
 
-/** How long the logo has the screen to itself before the first photo. */
-const LOGO_ALONE = 1500;
+/** How long the logo has the screen to itself before the first photo, loading time included. */
+const LOGO_ALONE = 1250;
 /** From one photo to the next, including the fade. */
 const HOLD = 4000;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+let firstPage = true;
+/** Milliseconds since the logo appeared: at first paint on a first visit, or just now when coming from another page. */
+function logoShownFor() {
+  if (!firstPage) return 0;
+  const paint = performance.getEntriesByName('first-contentful-paint')[0];
+  return paint ? performance.now() - paint.startTime : 0;
+}
 
 function start(stage: HTMLElement) {
   const slides = [...stage.querySelectorAll<HTMLElement>('.slide')];
@@ -43,7 +51,7 @@ function start(stage: HTMLElement) {
     if (!still && !document.hidden) timer = setInterval(advance, HOLD);
   };
 
-  Promise.all([load(0), wait(LOGO_ALONE)]).then(async () => {
+  Promise.all([load(0), wait(LOGO_ALONE - logoShownFor())]).then(async () => {
     if (abort.signal.aborted) return;
     advance();
     if (still && current === 0) return;
@@ -75,3 +83,4 @@ document.addEventListener('astro:page-load', () => {
   stage.dataset.started = '';
   start(stage);
 });
+document.addEventListener('astro:after-swap', () => (firstPage = false));

@@ -20,20 +20,25 @@ test('shows the brown logo alone until a photo has loaded', async ({ page }) => 
   await expect(page.locator(active)).toHaveCount(1);
 });
 
-test('the logo has a moment alone, even when photos arrive at once', async ({ page }) => {
+test('the first photo comes 1.25s after the logo appears, loading time included', async ({ page }) => {
+  await page.route(/stack.*\.webp/, async (route) => {
+    await new Promise((r) => setTimeout(r, 700));
+    await route.continue();
+  });
   await page.addInitScript(() => {
-    document.addEventListener('astro:page-load', () => {
-      const ready = performance.now();
-      new MutationObserver((_, o) => {
-        if (!document.querySelector('.slide.is-active')) return;
-        (window as any).alone = performance.now() - ready;
-        o.disconnect();
-      }).observe(document.querySelector('.stage')!, { subtree: true, attributes: true });
-    });
+    new MutationObserver((_, o) => {
+      if (!document.querySelector('.slide.is-active')) return;
+      (window as any).shown = performance.now();
+      o.disconnect();
+    }).observe(document, { subtree: true, attributes: true, childList: true });
   });
   await page.goto('');
   await expect(page.locator(active)).toHaveCount(1);
-  expect(await page.evaluate(() => (window as any).alone)).toBeGreaterThan(1000);
+  const alone = await page.evaluate(
+    () => (window as any).shown - performance.getEntriesByName('first-contentful-paint')[0]!.startTime,
+  );
+  expect(alone).toBeGreaterThan(1200);
+  expect(alone).toBeLessThan(1500);
 });
 
 test('a photo that fails to load is skipped', async ({ page }) => {
