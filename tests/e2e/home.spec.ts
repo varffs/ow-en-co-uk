@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { A } from './data';
 
 const active = '.slide.is-active';
 const activeIndex = (page: Page) =>
@@ -145,3 +146,24 @@ test('arriving before the previous page finished loading still runs one slidesho
     await page.waitForTimeout(150);
   }
 });
+
+// Heights as seen with the browser's toolbars showing.
+for (const [width, height] of [[393, 660], [375, 553], [430, 740], [834, 1090]] as const) {
+  test(`photos fill a ${width}x${height} screen without touching the menu`, async ({ page }) => {
+    await page.addInitScript((slug) => localStorage.setItem('owen-basket', JSON.stringify([slug])), A.slug);
+    await page.setViewportSize({ width, height });
+    await page.goto('');
+    const menu = (await page.locator('header [data-basket-link]').boundingBox())!;
+    const boxes = await page
+      .locator('.slide')
+      .evaluateAll((s) => s.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    for (const b of boxes) {
+      const fillsWidth = b.width > width * 0.94;
+      const fillsHeight = b.height > height - (menu.y + menu.height) - 40;
+      expect(fillsWidth || fillsHeight, JSON.stringify(b)).toBe(true);
+      expect(b.width).toBeLessThanOrEqual(width * 0.95 + 1);
+      expect(b.top).toBeGreaterThanOrEqual(menu.y + menu.height);
+      expect(b.bottom).toBeLessThanOrEqual(height);
+    }
+  });
+}

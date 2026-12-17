@@ -32,7 +32,7 @@ for (const file of await photosIn('raw/cushions')) {
     continue;
   }
   const name = `${String(photo.number).padStart(2, '0')}-${photo.angle}.webp`;
-  await convert(`raw/cushions/${file}`, `src/assets/products/${name}`, 1640);
+  await convert(`raw/cushions/${file}`, `src/assets/products/${name}`, 2500);
 }
 
 const existing = JSON.parse(await readFile(DATA, 'utf8').catch(() => '[]'));

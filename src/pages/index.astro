@@ -16,7 +16,7 @@ import Base from '../layouts/Base.astro';
             src={image}
             alt={alt}
             widths={[700, 1000, 1400, 2100, image.width]}
-            sizes={`(max-width: 600px) and (orientation: portrait) 96vw, (max-width: 1024px) and (orientation: portrait) 89vw, ${Math.round((82 * image.width) / image.height)}vh`}
+            sizes={`(max-width: 1024px) and (orientation: portrait) 95vw, ${Math.round((82 * image.width) / image.height)}vh`}
             quality={88}
             loading={i === 0 ? 'eager' : 'lazy'}
             fetchpriority={i === 0 ? 'high' : 'auto'}
@@ -38,7 +38,6 @@ import Base from '../layouts/Base.astro';
     --logo-w: 1070.75;
     --logo-h: 635.7;
     --photo-h: 805;
-    --photo-w: 1300;
     --logo-light: var(--grey);
     --u: min(100vw / 1512, 100svh / 982);
     position: relative;
@@ -49,7 +48,7 @@ import Base from '../layouts/Base.astro';
     position: absolute;
     top: 50%;
     left: 50%;
-    height: calc(min(var(--photo-h), var(--photo-w) / var(--ratio)) * var(--u));
+    height: var(--slide-h, calc(var(--photo-h) * var(--u)));
     aspect-ratio: var(--ratio);
     overflow: hidden;
     opacity: 0;
@@ -73,10 +72,18 @@ import Base from '../layouts/Base.astro';
     .stage {
       --logo-w: 808.5;
       --logo-h: 480;
-      --photo-h: 835;
-      --photo-w: 740;
       --logo-light: var(--cream);
-      --u: min(100vw / 834, 100svh / 1194);
+      --u: min(100vw / 834, 100svh / 900);
+      --menu: 100px;
+      --foot: 16px;
+    }
+    /* As big as fits below the menu. */
+    .slide {
+      --slide-h: min(100svh - var(--menu) - var(--foot), 95vw / var(--ratio));
+    }
+    .slide,
+    .stage > :global(.logo) {
+      top: calc(50% + (var(--menu) - var(--foot)) / 2);
     }
     /* Here the logo only shows where it crosses the photo. */
     .stage > :global(.logo) {
@@ -94,9 +101,8 @@ import Base from '../layouts/Base.astro';
     .stage {
       --logo-w: 375.2;
       --logo-h: 418;
-      --photo-h: 471;
-      --photo-w: 377;
-      --u: min(100vw / 393, 100svh / 852);
+      --u: min(100vw / 393, (100svh - 100px) / 500);
+      --menu: 84px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

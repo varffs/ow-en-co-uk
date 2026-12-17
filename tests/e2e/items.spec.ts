@@ -40,7 +40,7 @@ test('item page has details and an add button, unless sold', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Add to basket' }).first()).toBeVisible();
   if (!sold) return;
   await page.goto(`items/${sold.slug}/`);
-  await expect(page.getByRole('button')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Add to basket' })).toHaveCount(0);
   await expect(page.locator('main')).toContainText('Sold');
 });
 
@@ -155,7 +155,8 @@ for (const width of [393, 1512]) {
       const [top, bottom] = [(await buttons.first().boundingBox())!, (await buttons.last().boundingBox())!];
       expect(top.y + top.height).toBeLessThan(front.top);
       expect(bottom.y).toBeGreaterThan(Math.max(...photos.map((p) => p.bottom)));
-      expect(bottom.x).toBe(top.x);
+      expect(Math.abs(bottom.x - Math.max(front.left, 0))).toBeLessThan(1);
+      if (width < 600) expect(bottom.x).toBe(top.x);
     }
   });
 }
@@ -169,7 +170,7 @@ test('adding from the bottom button changes both and keeps your place', async ({
 });
 
 for (const width of [393, 1512]) {
-  test(`a leftover photo is centred at the same size as one of a pair at ${width}px`, async ({ page }) => {
+  test(`a leftover photo is on the left at the same size as one of a pair at ${width}px`, async ({ page }) => {
     const odd = products.find(
       (p) => p.images.length === 2 && p.shoot?.length === 1 && p.shoot[0]!.file !== '7431.webp' && p.shoot[0]!.file !== '7433.webp',
     );
@@ -181,6 +182,45 @@ for (const width of [393, 1512]) {
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
     const [front, , lone] = boxes as [DOMRect, DOMRect, DOMRect];
     expect(Math.abs(lone.width - front.width)).toBeLessThan(1.5);
-    expect(Math.abs((lone.left + lone.right) / 2 - width / 2)).toBeLessThan(1);
+    expect(Math.abs(lone.left - front.left)).toBeLessThan(1);
   });
 }
+
+for (const width of [393, 1512]) {
+  test(`clicking a photo fills the gallery and clicking again puts it back at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 982 });
+    await page.goto(`items/${pair.slug}/`);
+    const photos = page.locator('main [aria-pressed]');
+    const box = (i: number) => photos.nth(i).locator('img').evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+    const settled = () => page.waitForFunction(() => document.getAnimations().length === 0);
+    await settled();
+    const [front, back] = [await box(0), await box(1)];
+    const full = width < 600 ? width : back.right - front.left;
+
+    await photos.nth(1).click();
+    await settled();
+    await expect(photos.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    expect(Math.abs((await box(1)).width - full)).toBeLessThan(1);
+    // The other photo stays small, underneath, on the left.
+    const other = await box(0);
+    expect(other.top).toBeGreaterThan((await box(1)).bottom);
+    expect(Math.abs(other.left - front.left)).toBeLessThan(1);
+    expect(Math.abs(other.width - front.width)).toBeLessThan(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+    await photos.nth(1).press('Enter');
+    await settled();
+    expect(Math.abs((await box(1)).width - back.width)).toBeLessThan(1);
+    expect((await box(1)).left).toBeCloseTo(back.left, 0);
+  });
+}
+
+test('an enlarged photo loads a sharper file', async ({ page }) => {
+  await page.goto(`items/${pair.slug}/`);
+  const photo = page.locator('main [aria-pressed]').first();
+  const size = () =>
+    photo.locator('img').evaluate((el: HTMLImageElement) => Number(el.currentSrc && el.srcset.split(', ').find((s) => new URL(s.split(' ')[0]!, location.href).href === el.currentSrc)!.split(' ')[1]!.replace('w', '')));
+  const before = await size();
+  await photo.click();
+  await expect.poll(size).toBeGreaterThan(before);
+});

@@ -31,6 +31,7 @@ or as exported from Figma (`14.First 1.png`), then run `npm run photos`. New cus
 - Story and Contact: the photos are listed at the top of `src/pages/story.astro` and in `src/pages/contact.astro`.
 
 On a cushion's page photos run two to a row: product photos, then upright shoot photos, then landscapes at full width.
+Clicking a photo enlarges it.
 
 ## Tune the feel
 

@@ -111,6 +111,10 @@ main {
   width: min(644px, 100% - 2 * var(--edge));
   margin-inline: auto;
   padding-block: 73px 96px;
+  /* Photos are wider than the text: as wide as fits, without a pair of upright
+     photos growing taller than the window. */
+  --gallery: min(100vw - 2 * var(--edge), 127svh, 1400px);
+  --gallery-left: calc(50% - var(--gallery) / 2);
 }
 
 .column > p + p {

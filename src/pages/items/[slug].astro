@@ -34,10 +34,20 @@ const rows = galleryRows(photos.map((p) => ({ ...p, width: p.src.width, height: 
       {status === 'sold' && <p>Sold</p>}
     </div>
     {status === 'available' && <AddToBasket slug={slug} name={name} />}
-    {rows.map((row, i) => <PhotoRow photos={row} fadeEach eager={i === 0} />)}
-    {status === 'available' && <AddToBasket slug={slug} name={name} />}
+    {rows.map((row, i) => <PhotoRow photos={row} gallery eager={i === 0} />)}
+    {
+      status === 'available' && (
+        <div class="after">
+          <AddToBasket slug={slug} name={name} />
+        </div>
+      )
+    }
   </article>
 </Base>
+
+<script>
+  import '../../scripts/enlarge';
+</script>
 
 <style>
   .details {
@@ -45,5 +55,14 @@ const rows = galleryRows(photos.map((p) => ({ ...p, width: p.src.width, height: 
   }
   .details > * + * {
     margin-top: 1.15em;
+  }
+  /* In line with the photos above it. */
+  .after {
+    margin-left: var(--gallery-left);
+  }
+  @media (max-width: 600px) {
+    .after {
+      margin-left: 0;
+    }
   }
 </style>

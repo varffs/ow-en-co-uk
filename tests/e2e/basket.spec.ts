@@ -118,3 +118,17 @@ for (const width of [393, 1512]) {
     await expect(page).toHaveURL(/\/items\/$/);
   });
 }
+
+for (const width of [320, 393]) {
+  test(`menu sits left and basket right, level and evenly inset, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await add(page, A.slug);
+    const nav = page.locator('header nav');
+    const first = (await nav.getByRole('link', { name: 'Story' }).boundingBox())!;
+    const basket = (await icon(page).boundingBox())!;
+    const row = (await nav.boundingBox())!;
+    expect(first.x).toBe(24);
+    expect(width - (basket.x + basket.width)).toBe(24);
+    expect(Math.abs(basket.y + basket.height / 2 - (row.y + row.height / 2))).toBeLessThan(2);
+  });
+}
