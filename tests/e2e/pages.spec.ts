@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { products } from './data';
 
 const pages = [
   { path: '', current: null },
   { path: 'story/', current: 'Story' },
   { path: 'items/', current: 'Items' },
-  { path: 'items/cushion-1/', current: null },
+  { path: `items/${products[0]!.slug}/`, current: null },
   { path: 'contact/', current: 'Contact' },
   { path: 'basket/', current: null },
   { path: 'checkout/', current: null },

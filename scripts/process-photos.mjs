@@ -3,16 +3,13 @@
 // "14.First 1.png". Details already in products.json are left alone.
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import sharp from 'sharp';
 import { parsePhotoName, syncProducts } from './photo-names.mjs';
+import { webSized } from './web-sized.mjs';
 
 const DATA = 'src/data/products.json';
 
 async function convert(from, to, max) {
-  const { width, height, size } = await sharp(from)
-    .resize({ width: max, height: max, fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: 88, alphaQuality: 100 })
-    .toFile(to);
+  const { width, height, size } = await webSized(from, max).toFile(to);
   console.log(`${to} ${width}x${height} ${Math.round(size / 1024)}KB`);
 }
 

@@ -21,7 +21,9 @@ const PRICES = [40000, 45000, 42000, 39500, 43500, 41000, 38500, 44000, 40500, 4
 export function syncProducts(existing, files) {
   const photos = new Map();
   for (const file of [...files].sort()) {
-    const { number } = parsePhotoName(file);
+    const photo = parsePhotoName(file);
+    if (!photo) continue;
+    const { number } = photo;
     photos.set(number, [...(photos.get(number) ?? []), file]);
   }
   const bySlug = new Map(existing.map((p) => [p.slug, p]));
@@ -38,12 +40,14 @@ export function syncProducts(existing, files) {
       status: 'available',
       placeholder: true,
     };
-    const alts = new Map(product.images.map((i) => [i.file, i.alt]));
-    const images = names.map((file, i) => ({
-      file,
-      alt: alts.get(file) ?? `${product.name}, ${i === 0 ? 'front' : `view ${i + 1}`}`,
-    }));
-    bySlug.set(slug, { ...product, images });
+    const known = product.images.map((i) => i.file);
+    const added = names
+      .filter((file) => !known.includes(file))
+      .map((file) => {
+        const { angle } = parsePhotoName(file);
+        return { file, alt: `${product.name}, ${angle === 1 ? 'front' : `view ${angle}`}` };
+      });
+    bySlug.set(slug, { ...product, images: [...product.images, ...added] });
   }
   const order = (p) => Number(p.slug.match(/^cushion-(\d+)$/)?.[1] ?? Infinity);
   return [...bySlug.values()].sort((a, b) => order(a) - order(b) || 0);

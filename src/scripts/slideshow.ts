@@ -63,5 +63,8 @@ function start(stage: HTMLElement) {
 
 document.addEventListener('astro:page-load', () => {
   const stage = document.querySelector<HTMLElement>('.stage');
-  if (stage) start(stage);
+  // page-load can fire twice for one page if the visitor arrived before the last one finished loading.
+  if (!stage || 'started' in stage.dataset) return;
+  stage.dataset.started = '';
+  start(stage);
 });

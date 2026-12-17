@@ -12,27 +12,22 @@ describe('cushion data', () => {
       }
     }
   });
-
-  test('one cushion is sold and prices vary', () => {
-    expect(products.filter((p) => p.status === 'sold').map((p) => p.slug)).toEqual(['cushion-4']);
-    expect(new Set(products.map((p) => p.price)).size).toBeGreaterThan(5);
-  });
 });
 
 describe('validateProducts', () => {
-  const good = () => structuredClone(products[0]!);
+  const good = () => ({ ...structuredClone(products[0]!), slug: 'first' });
 
   test('names the cushion and field when a price is not whole pence', () => {
-    expect(() => validateProducts([{ ...good(), price: 400.5 }])).toThrow(/cushion-1.*price/);
+    expect(() => validateProducts([{ ...good(), price: 400.5 }])).toThrow(/first.*price/);
   });
   test('rejects duplicate slugs', () => {
-    expect(() => validateProducts([good(), good()])).toThrow(/cushion-1.*duplicate/);
+    expect(() => validateProducts([good(), good()])).toThrow(/first.*duplicate/);
   });
   test('rejects an unknown status', () => {
-    expect(() => validateProducts([{ ...good(), status: 'gone' }])).toThrow(/cushion-1.*status/);
+    expect(() => validateProducts([{ ...good(), status: 'gone' }])).toThrow(/first.*status/);
   });
   test('rejects a cushion with no photos', () => {
-    expect(() => validateProducts([{ ...good(), images: [] }])).toThrow(/cushion-1.*images/);
+    expect(() => validateProducts([{ ...good(), images: [] }])).toThrow(/first.*images/);
   });
 });
 

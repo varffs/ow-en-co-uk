@@ -16,7 +16,8 @@ Pushing to `main` publishes to GitHub Pages.
 ## Edit the shop
 
 Cushions live in `src/data/products.json`. Prices are in pence. Set `status` to `sold` to take one off sale.
-Keep `slug` the same once a page has been shared. The build stops with a clear message if an entry is wrong.
+The first photo listed is the grid photo and the second
+appears on hover. Keep `slug` the same once a page has been shared. The build stops with a clear message if an entry is wrong.
 
 **Add cushion photos:** put full-size files in `raw/cushions/` named like `14-1.png` (cushion 14, first photo),
 or as exported from Figma (`14.First 1.png`), then run `npm run photos`. New cushions are added to

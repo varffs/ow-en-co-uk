@@ -92,3 +92,18 @@ test('landscape tablets and phones get the desktop arrangement', async ({ page }
     await expect(page.locator('.stage > .logo')).toHaveCSS('opacity', '1');
   }
 });
+
+test('arriving before the previous page finished loading still runs one slideshow', async ({ page }) => {
+  await page.route(/\/_astro\/\d\d-.*\.webp/, async (route) => {
+    await new Promise((r) => setTimeout(r, 8500));
+    await route.continue().catch(() => {});
+  });
+  await page.goto('items/', { waitUntil: 'commit' });
+  await page.getByRole('link', { name: 'Ow. En. home' }).click();
+  await expect(page.locator(active)).toHaveCount(1);
+  const end = Date.now() + 14000;
+  while (Date.now() < end) {
+    expect(await page.locator(active).count()).toBe(1);
+    await page.waitForTimeout(150);
+  }
+});

@@ -58,8 +58,8 @@ document.addEventListener('click', (event) => {
   }
 });
 
-// after-swap sets the new page up before it is seen; page-load covers the first visit.
+// Now for the first visit, without waiting for photos, then before each new page is seen.
+refresh();
 document.addEventListener('astro:after-swap', refresh);
-document.addEventListener('astro:page-load', refresh);
 // Another tab changed the basket.
 window.addEventListener('storage', refresh);
