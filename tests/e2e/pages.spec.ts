@@ -39,3 +39,34 @@ test('every internal link works', async ({ page, request }) => {
   expect(found.size).toBeGreaterThan(5);
   for (const link of found) expect((await request.get(link)).status(), link).toBe(200);
 });
+
+test('the logo signs off Story and Contact, and appears on no other inner page', async ({ page }) => {
+  for (const { path } of pages.slice(1)) {
+    await page.goto(path);
+    const logo = page.getByRole('link', { name: 'Ow. En. home' });
+    if (!/story|contact/.test(path)) {
+      await expect(logo, path).toHaveCount(0);
+      continue;
+    }
+    const sign = (await logo.boundingBox())!;
+    const text = (await page.locator('.column > p').last().boundingBox())!;
+    expect(sign.y).toBeGreaterThan(text.y + text.height);
+    expect(Math.abs(sign.x - text.x)).toBeLessThan(1);
+  }
+  await page.goto('story/');
+  await page.getByRole('link', { name: 'Ow. En. home' }).click();
+  await expect(page.locator('.stage')).toBeVisible();
+});
+
+for (const [width, atLeast] of [[393, 180], [834, 350], [1512, 580]] as const) {
+  test(`Story photos are apart and level at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 982 });
+    await page.goto('story/');
+    const [left, right] = await page
+      .locator('.photos img')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    expect(right!.left - left!.right).toBeGreaterThanOrEqual(8);
+    expect(left!.width).toBeGreaterThan(atLeast);
+    expect(Math.abs(left!.height - right!.height)).toBeLessThan(1.5);
+  });
+}

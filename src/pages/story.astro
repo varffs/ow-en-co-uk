@@ -2,9 +2,10 @@
 import { Image } from 'astro:assets';
 import doorway from '../assets/photos/doorway.webp';
 import washingLine from '../assets/photos/washing-line.webp';
+import SignOff from '../components/SignOff.astro';
 import Base from '../layouts/Base.astro';
 
-const photo = { widths: [400, 750, 1100, 1500], sizes: '(max-width: 850px) 50vw, 375px', quality: 85 };
+const photo = { widths: [400, 750, 1100, 1500, 2100], sizes: '(max-width: 600px) 50vw, min(47vw, 66vh, 715px)', quality: 85 };
 ---
 
 <Base title="Story, Ow. En.">
@@ -32,6 +33,7 @@ const photo = { widths: [400, 750, 1100, 1500], sizes: '(max-width: 850px) 50vw,
       differences in each hide. Among the breeds we work with are Herdwick, Gotlands and Jacobs, each filled with wool
       noils from a local mill, our cushions are entirely sheep bar the thread.
     </p>
+    <SignOff />
   </div>
 </Base>
 
@@ -40,13 +42,17 @@ const photo = { widths: [400, 750, 1100, 1500], sizes: '(max-width: 850px) 50vw,
     display: grid;
     /* Matches the two photos' proportions, so they share one height. */
     grid-template-columns: 374.4fr 351fr;
-    width: min(725.4px, 100vw);
-    margin: 36px 0 36px 50%;
+    gap: 32px;
+    /* As wide as fits, without the photos growing taller than the window. */
+    width: min(100vw - 2 * var(--edge), 127svh, 1400px);
+    margin: 64px 0 64px 50%;
     transform: translateX(-50%);
   }
   @media (max-width: 600px) {
     .photos {
+      gap: 10px;
       width: calc(100% + 2 * var(--edge));
+      margin-block: 36px;
     }
   }
 </style>

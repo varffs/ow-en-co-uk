@@ -43,13 +43,6 @@ body {
   font: 400 var(--body-size) / 1.15 var(--serif);
 }
 
-#backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: var(--bg);
-}
-
 h1,
 h2,
 p,
@@ -94,14 +87,24 @@ main {
 
 .button {
   display: inline-block;
-  padding: 15px 32px 16px;
-  border: 0;
+  padding: 12px 29px 13px;
+  border: 3px solid var(--brown);
   border-radius: 5px;
   background: var(--brown);
   color: #fff;
   font: 400 28px / 34px var(--sans);
   text-decoration: none;
   cursor: pointer;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background-color: transparent;
+    color: var(--brown);
+  }
 }
 
 .column {

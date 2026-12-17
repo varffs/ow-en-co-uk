@@ -88,3 +88,16 @@ test('a saved basket shows before the photos have loaded', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'In your basket' })).toBeVisible();
   await expect(icon(page)).toHaveAccessibleName('Basket, 1 item');
 });
+
+test('buttons turn to an outline on hover without changing size', async ({ page }) => {
+  await page.goto(`items/${A.slug}/`);
+  const button = page.getByRole('button', { name: 'Add to basket' });
+  const before = await button.boundingBox();
+  await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await button.hover();
+  await expect(button).toHaveCSS('color', 'rgb(120, 81, 18)');
+  await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(button).toHaveCSS('border-top-color', 'rgb(120, 81, 18)');
+  await expect(button).toHaveCSS('border-top-width', '3px');
+  expect(await button.boundingBox()).toEqual(before);
+});

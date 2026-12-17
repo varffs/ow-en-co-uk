@@ -1,0 +1,24 @@
+---
+import logo from '../assets/brand/logo-wide.svg?url';
+import { url } from '../lib/url';
+---
+
+<a href={url('/')} aria-label="Ow. En. home" style={`--logo: url("${logo}")`}></a>
+
+<style>
+  /* Sits under the last paragraph, like a signature. */
+  a {
+    display: block;
+    width: 180px;
+    margin-top: 64px;
+    aspect-ratio: 1070.75 / 635.7;
+    background: var(--brown);
+    mask: var(--logo) center / 100% 100% no-repeat;
+  }
+  @media (max-width: 600px) {
+    a {
+      width: 150px;
+      margin-top: 48px;
+    }
+  }
+</style>

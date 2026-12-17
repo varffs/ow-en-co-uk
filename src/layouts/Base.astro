@@ -3,7 +3,6 @@ import '@fontsource-variable/inter/wght.css';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import BasketLink from '../components/BasketLink.astro';
-import HomeLink from '../components/HomeLink.astro';
 import Nav from '../components/Nav.astro';
 import { products } from '../lib/products';
 import { themeForPath } from '../lib/theme';
@@ -11,13 +10,11 @@ import { themeForPath } from '../lib/theme';
 interface Props {
   title: string;
   description?: string;
-  home?: boolean;
 }
 
 const {
   title,
   description = 'Ow. En. is a tiny brand working out of Dorset, making sheepskin cushions in house.',
-  home = false,
 } = Astro.props;
 const catalogue = products.map(({ slug, price, status }) => ({ slug, price, status }));
 ---
@@ -33,7 +30,6 @@ const catalogue = products.map(({ slug, price, status }) => ({ slug, price, stat
     <ClientRouter />
   </head>
   <body>
-    <div id="backdrop" transition:persist="backdrop"></div>
     <header>
       <Nav />
       <BasketLink />
@@ -41,7 +37,6 @@ const catalogue = products.map(({ slug, price, status }) => ({ slug, price, stat
     <main>
       <slot />
     </main>
-    {!home && <HomeLink />}
     <p id="announce" class="visually-hidden" aria-live="polite"></p>
     <script is:inline type="application/json" id="catalogue" set:html={JSON.stringify(catalogue)} />
     <script>
