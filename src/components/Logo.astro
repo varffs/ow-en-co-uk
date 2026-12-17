@@ -40,7 +40,7 @@ const mark = (src: string) => `--mark: url("${src}")`;
   .wide {
     display: block;
   }
-  @media (max-width: 1024px) {
+  @media (max-width: 1024px) and (orientation: portrait) {
     .wide {
       display: none;
     }
@@ -48,7 +48,7 @@ const mark = (src: string) => `--mark: url("${src}")`;
       display: block;
     }
   }
-  @media (max-width: 600px) {
+  @media (max-width: 600px) and (orientation: portrait) {
     .tablet {
       display: none;
     }

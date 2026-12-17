@@ -82,3 +82,13 @@ for (const [w, h, tone] of [
     expect(fill).toBe(tone);
   });
 }
+
+test('landscape tablets and phones get the desktop arrangement', async ({ page }) => {
+  for (const [width, height] of [[1024, 768], [852, 393]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('');
+    await expect(page.locator(active)).toHaveCount(1);
+    await expect(page.locator('.stage > .logo .wide')).toBeVisible();
+    await expect(page.locator('.stage > .logo')).toHaveCSS('opacity', '1');
+  }
+});

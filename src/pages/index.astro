@@ -16,7 +16,7 @@ import Base from '../layouts/Base.astro';
             src={image}
             alt={alt}
             widths={[700, 1000, 1400, image.width]}
-            sizes={`(max-width: 600px) 90vw, (max-width: 1024px) 75vw, ${Math.round((82 * image.width) / image.height)}vh`}
+            sizes={`(max-width: 600px) and (orientation: portrait) 90vw, (max-width: 1024px) and (orientation: portrait) 75vw, ${Math.round((82 * image.width) / image.height)}vh`}
             quality={88}
             loading={i === 0 ? 'eager' : 'lazy'}
             fetchpriority={i === 0 ? 'high' : 'auto'}
@@ -68,7 +68,7 @@ import Base from '../layouts/Base.astro';
     height: 100%;
     object-fit: cover;
   }
-  @media (max-width: 1024px) {
+  @media (max-width: 1024px) and (orientation: portrait) {
     .stage {
       --logo-w: 808.5;
       --logo-h: 480;
@@ -84,7 +84,7 @@ import Base from '../layouts/Base.astro';
       opacity: 0;
     }
   }
-  @media (max-width: 600px) {
+  @media (max-width: 600px) and (orientation: portrait) {
     .stage {
       --logo-w: 375.2;
       --logo-h: 418;
