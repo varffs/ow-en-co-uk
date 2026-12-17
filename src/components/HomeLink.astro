@@ -1,0 +1,37 @@
+---
+import logo from '../assets/brand/logo-wide.svg?url';
+import { url } from '../lib/url';
+---
+
+<footer>
+  <a href={url('/')} aria-label="Ow. En. home" style={`--logo: url("${logo}")`}></a>
+</footer>
+
+<style>
+  footer {
+    padding: 0 var(--edge) 40px;
+  }
+  a {
+    display: block;
+    width: 118px;
+    aspect-ratio: 1070.75 / 635.7;
+    background: var(--brown);
+    mask: var(--logo) center / 100% 100% no-repeat;
+  }
+  :global([data-theme='brown']) a {
+    background: var(--cream);
+  }
+  @media (min-width: 1251px) {
+    footer {
+      position: fixed;
+      bottom: 46px;
+      left: var(--edge);
+      padding: 0;
+    }
+  }
+  @media (max-width: 600px) {
+    a {
+      margin-inline: auto;
+    }
+  }
+</style>

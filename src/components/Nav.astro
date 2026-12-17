@@ -1,0 +1,52 @@
+---
+import { url } from '../lib/url';
+
+const links = [
+  { label: 'Story', path: '/story/' },
+  { label: 'Items', path: '/items/' },
+  { label: 'Contact', path: '/contact/' },
+].map((l) => ({ ...l, href: url(l.path) }));
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+---
+
+<nav aria-label="Main">
+  {
+    links.map(({ label, href }, i) => (
+      <>
+        <a href={href} aria-current={here === href ? 'page' : undefined}>{label}</a>{i < links.length - 1 && ', '}
+      </>
+    ))
+  }
+</nav>
+
+<style>
+  nav {
+    position: absolute;
+    top: 46px;
+    left: var(--edge);
+    z-index: 2;
+    color: var(--nav);
+    font: 400 28px / 34px var(--sans);
+    white-space: nowrap;
+  }
+  a {
+    text-decoration: none;
+  }
+  a:hover,
+  a[aria-current] {
+    text-decoration: underline;
+  }
+  @media (max-width: 1250px) {
+    nav {
+      top: 43px;
+    }
+  }
+  @media (max-width: 600px) {
+    nav {
+      top: 41px;
+      right: 0;
+      left: 0;
+      text-align: center;
+    }
+  }
+</style>

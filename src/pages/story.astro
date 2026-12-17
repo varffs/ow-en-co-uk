@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import doorway from '../assets/photos/doorway.webp';
+import washingLine from '../assets/photos/washing-line.webp';
+import Base from '../layouts/Base.astro';
+
+const photo = { widths: [400, 750, 1100, 1500], sizes: '(max-width: 850px) 50vw, 375px', quality: 85 };
+---
+
+<Base title="Story, Ow. En.">
+  <h1 class="visually-hidden">Story</h1>
+  <div class="column">
+    <p>
+      Ow. En. is a tiny brand which works out of Dorset, making everything in house. Part of our ethos is working in a
+      seriality of material, our winters are for comfort, wrapping up and bedding down. With the warmer season comes
+      items to enhance being outside, think eating alfresco and dozing under trees.
+    </p>
+    <div class="photos">
+      <Image src={washingLine} alt="A patched sheepskin pegged on a washing line between white sheets" {...photo} />
+      <Image src={doorway} alt="Sheepskin cushions piled in a cottage doorway above a log store" {...photo} />
+    </div>
+    <p>
+      We are starting off small and will stay that way, with zero desire to scale the practice. Keeping runs small
+      enhances creativity in practice, allowing considered, careful, production to follow.
+    </p>
+    <p>
+      Our small size ensures that we can abide by the ethics of Ow.En throughout the process. Our hides come as a
+      by-product of the meat industry, the fabric we use is deadstock.
+    </p>
+    <p>
+      Each sheepskin is unique, this by default makes every cushion one of a kind with their designs being led by the
+      differences in each hide. Among the breeds we work with are Herdwick, Gotlands and Jacobs, each filled with wool
+      noils from a local mill, our cushions are entirely sheep bar the thread.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .photos {
+    display: grid;
+    /* Matches the two photos' proportions, so they share one height. */
+    grid-template-columns: 374.4fr 351fr;
+    width: min(725.4px, 100vw);
+    margin: 36px 0 36px 50%;
+    transform: translateX(-50%);
+  }
+  @media (max-width: 600px) {
+    .photos {
+      width: calc(100% + 2 * var(--edge));
+    }
+  }
+</style>

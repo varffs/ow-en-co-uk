@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="Checkout, Ow. En.">
+  <h1 class="visually-hidden">Checkout</h1>
+  <div class="column">
+    <p>This is where Stripe takes over. Nothing has been charged.</p>
+    <p><a href={url('/basket/')}>Back to your basket</a></p>
+  </div>
+</Base>

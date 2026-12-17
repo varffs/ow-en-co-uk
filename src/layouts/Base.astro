@@ -1,0 +1,50 @@
+---
+import '@fontsource-variable/inter/wght.css';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import HomeLink from '../components/HomeLink.astro';
+import Nav from '../components/Nav.astro';
+import { products } from '../lib/products';
+import { themeForPath } from '../lib/theme';
+
+interface Props {
+  title: string;
+  description?: string;
+  home?: boolean;
+}
+
+const {
+  title,
+  description = 'Ow. En. is a tiny brand working out of Dorset, making sheepskin cushions in house.',
+  home = false,
+} = Astro.props;
+const catalogue = products.map(({ slug, price, status }) => ({ slug, price, status }));
+---
+
+<!doctype html>
+<html lang="en-GB" data-theme={themeForPath(Astro.url.pathname)} transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <div id="backdrop" transition:persist="backdrop"></div>
+    <header>
+      <Nav />
+    </header>
+    <main>
+      <slot />
+    </main>
+    {!home && <HomeLink />}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="cream-tint" color-interpolation-filters="sRGB">
+        <feColorMatrix values="0.976 0 0 0 0  0 0.937 0 0 0  0 0 0.898 0 0  0 0 0 1 0"></feColorMatrix>
+      </filter>
+    </svg>
+    <script is:inline type="application/json" id="catalogue" set:html={JSON.stringify(catalogue)} />
+  </body>
+</html>

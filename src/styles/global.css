@@ -1,0 +1,136 @@
+:root {
+  --cream: #f9efe5;
+  --tile: #faf0e6;
+  --brown: #785112;
+  --grey: #d9d9d9;
+  --ink-dark: #010202;
+  /* The colour the page passes through between cream and brown. Tune by eye. */
+  --checkpoint: #c98b5e;
+
+  --bg: var(--cream);
+  --ink: var(--ink-dark);
+  --nav: var(--ink-dark);
+
+  --edge: 54px;
+  --sans: 'Inter Variable', Inter, system-ui, sans-serif;
+  --serif: 'Times New Roman', Times, 'Liberation Serif', serif;
+  --body-size: 26px;
+}
+
+[data-theme='brown'] {
+  --bg: var(--brown);
+  --ink: #fff;
+  --nav: var(--grey);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  font: 400 var(--body-size) / 1.15 var(--serif);
+}
+
+#backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-underline-position: from-font;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+}
+
+/* Tints cut-out photos to sit on cream, like Figma's "multiply", without
+   depending on what is behind them while the background is changing. */
+.cutout {
+  filter: url(#cream-tint);
+}
+
+.button {
+  display: inline-block;
+  padding: 15px 32px 16px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--brown);
+  color: #fff;
+  font: 400 28px / 34px var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.column {
+  width: min(644px, 100% - 2 * var(--edge));
+  margin-inline: auto;
+  padding-block: 73px 96px;
+}
+
+.column > p + p {
+  margin-top: 1.15em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Below this width the menu and the text column would collide. */
+@media (max-width: 1250px) {
+  :root {
+    --edge: 48px;
+  }
+  .column {
+    padding-top: 136px;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --edge: 24px;
+    --body-size: 22px;
+  }
+}

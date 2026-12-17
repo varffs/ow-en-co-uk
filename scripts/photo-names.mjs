@@ -12,7 +12,12 @@ export function parsePhotoName(file) {
 
 const PRICES = [40000, 45000, 42000, 39500, 43500, 41000, 38500, 44000, 40500, 46000, 39000, 42500, 41500];
 
-/** Adds cushions and photos found on disk. Details already in the file are kept. */
+/**
+ * Adds cushions and photos found on disk. Details already in the file are kept.
+ * @param {any[]} existing
+ * @param {string[]} files
+ * @returns {{ slug: string, images: { file: string, alt: string }[] }[]}
+ */
 export function syncProducts(existing, files) {
   const photos = new Map();
   for (const file of [...files].sort()) {
