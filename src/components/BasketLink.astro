@@ -1,0 +1,46 @@
+---
+import Basket from '../assets/brand/basket-drawn.svg';
+import { url } from '../lib/url';
+---
+
+<a href={url('/basket/')} data-basket-link hidden>
+  <Basket aria-hidden="true" />
+  <span data-count aria-hidden="true"></span>
+</a>
+
+<style>
+  a {
+    position: absolute;
+    top: 38px;
+    right: 54px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-direction: row-reverse;
+    color: var(--brown);
+    font: 400 20px / 1 var(--sans);
+    text-decoration: none;
+  }
+  :global([data-theme='brown']) a {
+    color: var(--cream);
+  }
+  svg {
+    display: block;
+    width: 42px;
+    height: 48px;
+  }
+  @media (max-width: 600px) {
+    a {
+      top: 40px;
+      right: 10px;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14px;
+    }
+    svg {
+      width: 30px;
+      height: 34px;
+    }
+  }
+</style>

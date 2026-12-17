@@ -11,7 +11,9 @@ type Prop = 'opacity' | 'color' | 'backgroundColor';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const running = new WeakMap<Element, Animation>();
-const contents = () => document.querySelectorAll<HTMLElement>('main, footer');
+/** Fades <main> as one, unless the page marks separate parts (see .cutout in global.css). */
+const contents = () =>
+  document.querySelectorAll<HTMLElement>('[data-fade], main:not(:has([data-fade])), footer');
 
 /** Animates from wherever the element is now, replacing any fade in progress. */
 function fade(el: Element | null, prop: Prop, to: string, duration: number, from?: string) {

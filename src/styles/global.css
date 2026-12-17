@@ -81,10 +81,15 @@ main {
   width: 100%;
 }
 
-/* Tints cut-out photos to sit on cream, like Figma's "multiply", without
-   depending on what is behind them while the background is changing. */
+/* Cushion photos have white backgrounds; multiply makes the white disappear.
+   This breaks if an ancestor is faded, so on pages where a cutout sits straight
+   on the page background, mark each part with data-fade (see background.ts). */
 .cutout {
-  filter: url(#cream-tint);
+  mix-blend-mode: multiply;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 .button {

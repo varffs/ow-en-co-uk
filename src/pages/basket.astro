@@ -1,0 +1,135 @@
+---
+import { Image } from 'astro:assets';
+import drawing from '../assets/photos/basket-drawing.webp';
+import Base from '../layouts/Base.astro';
+import { formatPrice } from '../lib/basket';
+import { productImage, products } from '../lib/products';
+import { url } from '../lib/url';
+
+// Every cushion on sale gets a hidden row; basket-ui.ts reveals the ones in the basket.
+const available = products.filter((p) => p.status === 'available');
+---
+
+<Base title="Your basket, Ow. En.">
+  <div class="basket" data-basket-page>
+    <h1 tabindex="-1" data-fade>Your basket,</h1>
+    <noscript><p>The basket needs JavaScript switched on.</p></noscript>
+    <ul data-full hidden>
+      {
+        available.map(({ slug, name, price, images }) => (
+          <li data-row={slug} hidden>
+            <a href={url(`/items/${slug}/`)} tabindex="-1" aria-hidden="true">
+              <Image
+                data-fade
+                class="cutout"
+                src={productImage(images[0]!.file)}
+                alt=""
+                widths={[300, 450, 600, 900]}
+                sizes="(max-width: 600px) 40vw, 299px"
+                loading="lazy"
+              />
+            </a>
+            <div data-fade>
+              <p>
+                <a class="name" href={url(`/items/${slug}/`)}>{name}</a>,
+              </p>
+              <p>Price: {formatPrice(price)}</p>
+              <button type="button" data-remove={slug} aria-label={`Remove ${name}`}>
+                Remove
+              </button>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="summary" data-full data-fade hidden>
+      <p>Total: <span data-total></span></p>
+      <p>Shipping added at checkout</p>
+      <a class="button" href={url('/checkout/')}>Checkout</a>
+    </div>
+    <div class="empty" data-empty hidden>
+      <Image data-fade class="cutout" src={drawing} alt="" widths={[260, 520, 780]} sizes="260px" />
+      <p data-fade>Your basket is empty. <a href={url('/items/')}>See the items</a></p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .basket {
+    width: min(760px, 100% - 2 * var(--edge));
+    margin: 0 auto;
+    padding: 81px 0 96px;
+    --inset: 225px;
+  }
+  h1 {
+    margin-left: var(--inset);
+    outline: none;
+  }
+  ul {
+    margin-top: 28px;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 299px 1fr;
+    gap: 65px;
+  }
+  li img {
+    width: 100%;
+  }
+  li > div {
+    padding-top: 46px;
+  }
+  .name {
+    text-decoration: none;
+  }
+  .name:hover {
+    text-decoration: underline;
+  }
+  button {
+    margin-top: 0.6em;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.77em;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .summary {
+    margin: 56px 0 0 var(--inset);
+  }
+  .summary p + p {
+    font-size: 0.77em;
+  }
+  .summary .button {
+    margin: 16px 0 0 -32px;
+  }
+  .empty {
+    margin: 40px 0 0 var(--inset);
+  }
+  .empty img {
+    width: 260px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 1250px) {
+    .basket {
+      padding-top: 136px;
+    }
+  }
+  @media (max-width: 760px) {
+    .basket {
+      --inset: 0px;
+    }
+    li {
+      grid-template-columns: 40vw 1fr;
+      gap: 20px;
+    }
+    li > div {
+      padding-top: 6vw;
+    }
+    .summary .button {
+      margin-left: 0;
+    }
+  }
+</style>

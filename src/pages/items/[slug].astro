@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { formatPrice } from '../../lib/basket';
 import { productImage, products, type Product } from '../../lib/products';
+import { url } from '../../lib/url';
 
 export function getStaticPaths() {
   return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
@@ -19,9 +20,9 @@ const photo = { widths: [440, 660, 900, 1300], sizes: '(max-width: 600px) 88vw, 
 <Base title={`${name}, Ow. En.`} description={story}>
   <article>
     <div class="first">
-      <Image class="cutout" src={productImage(first!.file)} alt={first!.alt} loading="eager" {...photo} />
+      <Image data-fade class="cutout" src={productImage(first!.file)} alt={first!.alt} loading="eager" {...photo} />
     </div>
-    <div class="details">
+    <div class="details" data-fade>
       <h1>{name},</h1>
       <p>{story}</p>
       <ul>
@@ -33,9 +34,14 @@ const photo = { widths: [440, 660, 900, 1300], sizes: '(max-width: 600px) 88vw, 
         status === 'sold' ? (
           <p>Sold</p>
         ) : (
-          <button class="button" type="button" data-add={slug}>
-            Add to basket
-          </button>
+          <div class="action">
+            <button class="button" type="button" data-add={slug} data-name={name}>
+              Add to basket
+            </button>
+            <a class="button" href={url('/basket/')} data-added={slug} hidden>
+              In your basket
+            </a>
+          </div>
         )
       }
     </div>
@@ -43,7 +49,7 @@ const photo = { widths: [440, 660, 900, 1300], sizes: '(max-width: 600px) 88vw, 
       rest.length > 0 && (
         <div class="rest">
           {rest.map(({ file, alt }) => (
-            <Image class="cutout" src={productImage(file)} alt={alt} loading="lazy" {...photo} />
+            <Image data-fade class="cutout" src={productImage(file)} alt={alt} loading="lazy" {...photo} />
           ))}
         </div>
       )
@@ -71,7 +77,7 @@ const photo = { widths: [440, 660, 900, 1300], sizes: '(max-width: 600px) 88vw, 
   .details > * + * {
     margin-top: 1.15em;
   }
-  .details > .button {
+  .details > .action {
     margin-top: 58px;
   }
   .rest {
@@ -96,7 +102,7 @@ const photo = { widths: [440, 660, 900, 1300], sizes: '(max-width: 600px) 88vw, 
       position: static;
       margin: 12px 0 40px;
     }
-    .details > .button {
+    .details > .action {
       margin-top: 32px;
     }
   }
