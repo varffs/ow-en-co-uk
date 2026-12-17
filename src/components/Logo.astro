@@ -1,0 +1,69 @@
+---
+import phoneEst from '../assets/brand/logo-phone-est.svg?url';
+import phoneOwen from '../assets/brand/logo-phone-owen.svg?url';
+import tablet from '../assets/brand/logo-tablet.svg?url';
+import wide from '../assets/brand/logo-wide.svg?url';
+
+interface Props {
+  tone: 'brown' | 'light';
+}
+const { tone } = Astro.props;
+const mark = (src: string) => `--mark: url("${src}")`;
+---
+
+<div class:list={['logo', tone]} aria-hidden="true">
+  <i class="mark wide" style={mark(wide)}></i>
+  <i class="mark tablet" style={mark(tablet)}></i>
+  <i class="mark owen" style={mark(phoneOwen)}></i>
+  <i class="mark est" style={mark(phoneEst)}></i>
+</div>
+
+<style>
+  .logo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--logo-w) * var(--u));
+    height: calc(var(--logo-h) * var(--u));
+    transform: translate(-50%, -50%);
+  }
+  .mark {
+    position: absolute;
+    inset: 0;
+    display: none;
+    background: var(--brown);
+    mask: var(--mark) center / 100% 100% no-repeat;
+  }
+  .light .mark {
+    background: var(--logo-light);
+  }
+  .wide {
+    display: block;
+  }
+  @media (max-width: 1024px) {
+    .wide {
+      display: none;
+    }
+    .tablet {
+      display: block;
+    }
+  }
+  @media (max-width: 600px) {
+    .tablet {
+      display: none;
+    }
+    .owen,
+    .est {
+      display: block;
+    }
+    .owen {
+      inset: 0 auto auto 10.4%;
+      width: 79.26%;
+      height: 74.16%;
+    }
+    .est {
+      inset: auto 0 0;
+      height: 25.84%;
+    }
+  }
+</style>

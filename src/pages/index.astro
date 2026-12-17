@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets';
+import Logo from '../components/Logo.astro';
+import { slides } from '../data/slides';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Ow. En." home>
+  <h1 class="visually-hidden">Ow. En. Est. 2027</h1>
+  <div class="stage">
+    <Logo tone="brown" />
+    {
+      slides.map(({ image, alt }, i) => (
+        <div class="slide" style={`--ratio: ${image.width / image.height}`}>
+          <Image
+            src={image}
+            alt={alt}
+            widths={[700, 1000, 1400, image.width]}
+            sizes={`(max-width: 600px) 90vw, (max-width: 1024px) 75vw, ${Math.round((82 * image.width) / image.height)}vh`}
+            quality={88}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : 'auto'}
+          />
+          <Logo tone="light" />
+        </div>
+      ))
+    }
+  </div>
+</Base>
+
+<script>
+  import '../scripts/slideshow';
+</script>
+
+<style>
+  /* Everything is drawn in Figma pixels and scaled by --u to fit the window. */
+  .stage {
+    --logo-w: 1070.75;
+    --logo-h: 635.7;
+    --photo-h: 805;
+    --logo-light: var(--grey);
+    --u: min(100vw / 1512, 100svh / 982);
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: calc(var(--photo-h) * var(--u));
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -50%);
+    transition:
+      opacity 1200ms ease-in-out,
+      visibility 0s 1200ms;
+  }
+  .slide:global(.is-active) {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 1024px) {
+    .stage {
+      --logo-w: 808.5;
+      --logo-h: 480;
+      --photo-h: 835;
+      --logo-light: var(--cream);
+      --u: min(100vw / 834, 100svh / 1194);
+    }
+    /* Here the logo only shows where it crosses the photo. */
+    .stage > :global(.logo) {
+      transition: opacity 1200ms ease-in-out;
+    }
+    .stage:global(.has-photo) > :global(.logo) {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .stage {
+      --logo-w: 375.2;
+      --logo-h: 418;
+      --photo-h: 471;
+      --u: min(100vw / 393, 100svh / 852);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide,
+    .stage > :global(.logo) {
+      transition: none !important;
+    }
+  }
+</style>
