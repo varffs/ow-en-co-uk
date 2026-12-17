@@ -63,10 +63,32 @@ for (const [width, atLeast] of [[393, 180], [834, 350], [1512, 580]] as const) {
     await page.setViewportSize({ width, height: 982 });
     await page.goto('story/');
     const [left, right] = await page
-      .locator('.photos img')
+      .locator('.row')
+      .first()
+      .locator('img')
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
     expect(right!.left - left!.right).toBeGreaterThanOrEqual(8);
     expect(left!.width).toBeGreaterThan(atLeast);
     expect(Math.abs(left!.height - right!.height)).toBeLessThan(1.5);
   });
 }
+
+test('Story has a landscape and portrait pair after the third paragraph', async ({ page }) => {
+  await page.goto('story/');
+  const order = await page.locator('.column > p, .column > .row').evaluateAll((els) => els.map((el) => el.tagName));
+  expect(order).toEqual(['P', 'DIV', 'P', 'P', 'DIV', 'P']);
+  const shapes = await page
+    .locator('.row')
+    .last()
+    .locator('img')
+    .evaluateAll((els) => els.map((el) => el.clientWidth > el.clientHeight));
+  expect(shapes).toEqual([true, false]);
+});
+
+test('Contact has one landscape photo', async ({ page }) => {
+  await page.goto('contact/');
+  const photo = page.locator('main img');
+  await expect(photo).toHaveCount(1);
+  const box = (await photo.boundingBox())!;
+  expect(box.width).toBeGreaterThan(box.height);
+});

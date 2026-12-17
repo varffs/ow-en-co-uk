@@ -11,12 +11,12 @@ import Base from '../layouts/Base.astro';
     <Logo tone="brown" />
     {
       slides.map(({ image, alt }, i) => (
-        <div class="slide" style={`--ratio: ${image.width / image.height}`}>
+        <div class:list={["slide", { wide: image.width > image.height }]} style={`--ratio: ${image.width / image.height}`}>
           <Image
             src={image}
             alt={alt}
-            widths={[700, 1000, 1400, image.width]}
-            sizes={`(max-width: 600px) and (orientation: portrait) 90vw, (max-width: 1024px) and (orientation: portrait) 75vw, ${Math.round((82 * image.width) / image.height)}vh`}
+            widths={[700, 1000, 1400, 2100, image.width]}
+            sizes={`(max-width: 600px) and (orientation: portrait) 96vw, (max-width: 1024px) and (orientation: portrait) 89vw, ${Math.round((82 * image.width) / image.height)}vh`}
             quality={88}
             loading={i === 0 ? 'eager' : 'lazy'}
             fetchpriority={i === 0 ? 'high' : 'auto'}
@@ -38,6 +38,7 @@ import Base from '../layouts/Base.astro';
     --logo-w: 1070.75;
     --logo-h: 635.7;
     --photo-h: 805;
+    --photo-w: 1300;
     --logo-light: var(--grey);
     --u: min(100vw / 1512, 100svh / 982);
     position: relative;
@@ -48,7 +49,7 @@ import Base from '../layouts/Base.astro';
     position: absolute;
     top: 50%;
     left: 50%;
-    height: calc(var(--photo-h) * var(--u));
+    height: calc(min(var(--photo-h), var(--photo-w) / var(--ratio)) * var(--u));
     aspect-ratio: var(--ratio);
     overflow: hidden;
     opacity: 0;
@@ -73,6 +74,7 @@ import Base from '../layouts/Base.astro';
       --logo-w: 808.5;
       --logo-h: 480;
       --photo-h: 835;
+      --photo-w: 740;
       --logo-light: var(--cream);
       --u: min(100vw / 834, 100svh / 1194);
     }
@@ -83,12 +85,17 @@ import Base from '../layouts/Base.astro';
     .stage:global(.has-photo) > :global(.logo) {
       opacity: 0;
     }
+    /* A landscape photo is too shallow to hold the logo, so the rest stays visible around it. */
+    .stage:global(.is-wide) > :global(.logo) {
+      opacity: 1;
+    }
   }
   @media (max-width: 600px) and (orientation: portrait) {
     .stage {
       --logo-w: 375.2;
       --logo-h: 418;
       --photo-h: 471;
+      --photo-w: 377;
       --u: min(100vw / 393, 100svh / 852);
     }
   }

@@ -10,6 +10,9 @@ describe('cushion data', () => {
         expect(existsSync(`src/assets/products/${i.file}`), i.file).toBe(true);
         expect(i.alt.length, i.file).toBeGreaterThan(0);
       }
+      for (const i of p.shoot ?? []) {
+        expect(existsSync(`src/assets/photos/${i.file}`), i.file).toBe(true);
+      }
     }
   });
 });
@@ -28,6 +31,11 @@ describe('validateProducts', () => {
   });
   test('rejects a cushion with no photos', () => {
     expect(() => validateProducts([{ ...good(), images: [] }])).toThrow(/first.*images/);
+  });
+  test('shoot photos are optional, but must be described', () => {
+    const { shoot: _, ...without } = good();
+    expect(() => validateProducts([without])).not.toThrow();
+    expect(() => validateProducts([{ ...good(), shoot: [{ file: '1.webp', alt: '' }] }])).toThrow(/first.*shoot/);
   });
 });
 

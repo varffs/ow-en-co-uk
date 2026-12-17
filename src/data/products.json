@@ -16,6 +16,20 @@
         "alt": "Plain dark brown back of the chequered cushion"
       }
     ],
+    "shoot": [
+      {
+        "file": "7317.webp",
+        "alt": "Chequered cushion held up against a blue sky"
+      },
+      {
+        "file": "7306.webp",
+        "alt": "A person holding the chequered cushion beside the sea"
+      },
+      {
+        "file": "7444.webp",
+        "alt": "Chequered cushion in dappled light on a stone floor"
+      }
+    ],
     "status": "available",
     "placeholder": true
   },
@@ -34,6 +48,20 @@
       {
         "file": "02-2.webp",
         "alt": "Spiral cushion seen at an angle"
+      },
+      {
+        "file": "02-3.webp",
+        "alt": "Plain dark brown back of the spiral cushion"
+      }
+    ],
+    "shoot": [
+      {
+        "file": "7330.webp",
+        "alt": "Spiral cushion held up against the sea and sky"
+      },
+      {
+        "file": "7325.webp",
+        "alt": "Spiral cushion held high above the horizon"
       }
     ],
     "status": "available",
@@ -49,7 +77,11 @@
     "images": [
       {
         "file": "03-1.webp",
-        "alt": "Shaggy cushion in black and white stripes"
+        "alt": "Short brown bolster with paler flecks"
+      },
+      {
+        "file": "03-2.webp",
+        "alt": "Brown bolster seen from one end"
       }
     ],
     "status": "available",
@@ -65,7 +97,17 @@
     "images": [
       {
         "file": "04-1.webp",
-        "alt": "Brown sheepskin cushion with narrow cream stripes"
+        "alt": "Long brown bolster with pale patches"
+      },
+      {
+        "file": "04-2.webp",
+        "alt": "Back of the long brown bolster"
+      }
+    ],
+    "shoot": [
+      {
+        "file": "6966.webp",
+        "alt": "Long brown bolster across a bed"
       }
     ],
     "status": "sold",
@@ -81,47 +123,17 @@
     "images": [
       {
         "file": "05-1.webp",
-        "alt": "Cream cushion with a short white strap at the centre"
+        "alt": "Shaggy dark brown bolster"
       },
       {
         "file": "05-2.webp",
-        "alt": "Strap cushion seen at an angle"
-      }
-    ],
-    "status": "available",
-    "placeholder": true
-  },
-  {
-    "slug": "cushion-6",
-    "name": "Cushion 6",
-    "story": "Something to be said about this item. At least we can have some info about them.",
-    "price": 41000,
-    "breed": "To confirm",
-    "size": "To confirm",
-    "images": [
-      {
-        "file": "06-1.webp",
-        "alt": "Dark brown sheepskin bolster"
-      },
-      {
-        "file": "06-2.webp",
         "alt": "Dark brown bolster seen at an angle"
       }
     ],
-    "status": "available",
-    "placeholder": true
-  },
-  {
-    "slug": "cushion-7",
-    "name": "Cushion 7",
-    "story": "Something to be said about this item. At least we can have some info about them.",
-    "price": 38500,
-    "breed": "To confirm",
-    "size": "To confirm",
-    "images": [
+    "shoot": [
       {
-        "file": "07-1.webp",
-        "alt": "Cream cushion with a dark brown band across one corner"
+        "file": "6973.webp",
+        "alt": "Dark brown bolster on a bed"
       }
     ],
     "status": "available",
@@ -137,7 +149,25 @@
     "images": [
       {
         "file": "08-1.webp",
-        "alt": "Black and white chequered sheepskin cushion"
+        "alt": "Smooth cream cushion with a short white stripe of longer wool"
+      },
+      {
+        "file": "08-2.webp",
+        "alt": "Cream cushion with a white stripe, seen at an angle"
+      },
+      {
+        "file": "08-3.webp",
+        "alt": "Cream cushion with a white stripe, seen from the other side"
+      }
+    ],
+    "shoot": [
+      {
+        "file": "7347.webp",
+        "alt": "Cream cushion held up against the sky"
+      },
+      {
+        "file": "7350.webp",
+        "alt": "Two hands holding the cream cushion above the sea"
       }
     ],
     "status": "available",
@@ -153,7 +183,21 @@
     "images": [
       {
         "file": "09-1.webp",
-        "alt": "Smooth white sheepskin bolster"
+        "alt": "Shaggy chequered cushion in white and dark brown"
+      },
+      {
+        "file": "09-2.webp",
+        "alt": "Chequered cushion seen from the side"
+      },
+      {
+        "file": "09-3.webp",
+        "alt": "Plain cream back of the chequered cushion"
+      }
+    ],
+    "shoot": [
+      {
+        "file": "7407.webp",
+        "alt": "Chequered cushion in dappled light on a stone floor"
       }
     ],
     "status": "available",
@@ -169,7 +213,25 @@
     "images": [
       {
         "file": "10-1.webp",
-        "alt": "Black bolster with white stripes"
+        "alt": "Dark brown bolster with three cream stripes"
+      },
+      {
+        "file": "10-2.webp",
+        "alt": "Striped bolster seen at an angle"
+      },
+      {
+        "file": "10-3.webp",
+        "alt": "Back of the striped bolster"
+      }
+    ],
+    "shoot": [
+      {
+        "file": "6443.webp",
+        "alt": "A person holding the striped bolster in front of a green cloth"
+      },
+      {
+        "file": "5648.webp",
+        "alt": "Close view of the striped bolster in a patch of light"
       }
     ],
     "status": "available",
@@ -185,7 +247,11 @@
     "images": [
       {
         "file": "11-1.webp",
-        "alt": "Long slim bolster in mottled brown and cream"
+        "alt": "Cream cushion with a curving black shape"
+      },
+      {
+        "file": "11-2.webp",
+        "alt": "Back of the cream cushion, with a brown shape"
       }
     ],
     "status": "available",
@@ -201,7 +267,21 @@
     "images": [
       {
         "file": "12-1.webp",
-        "alt": "Fluffy cream cushion with dark brown tufts at the corners"
+        "alt": "Cream cushion with two tufts of long black wool"
+      },
+      {
+        "file": "12-2.webp",
+        "alt": "Tufted cushion seen at an angle"
+      },
+      {
+        "file": "12-3.webp",
+        "alt": "Plain cream back of the tufted cushion"
+      }
+    ],
+    "shoot": [
+      {
+        "file": "7431.webp",
+        "alt": "Tufted cushion in sunlight on a stone floor"
       }
     ],
     "status": "available",
@@ -217,7 +297,387 @@
     "images": [
       {
         "file": "13-1.webp",
-        "alt": "Short-haired brown sheepskin bolster"
+        "alt": "Shaggy cushion in white and dark brown stripes"
+      },
+      {
+        "file": "13-2.webp",
+        "alt": "Striped cushion seen at an angle"
+      },
+      {
+        "file": "13-3.webp",
+        "alt": "Back of the striped cushion"
+      }
+    ],
+    "shoot": [
+      {
+        "file": "6847.webp",
+        "alt": "Two hands pressed into the striped cushion"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-14",
+    "name": "Cushion 14",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 40000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "14-1.webp",
+        "alt": "Smooth white bolster"
+      },
+      {
+        "file": "14-2.webp",
+        "alt": "White bolster from the other side"
+      }
+    ],
+    "shoot": [
+      {
+        "file": "7441.webp",
+        "alt": "White bolster in dappled light on a stone floor"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-15",
+    "name": "Cushion 15",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 45000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "15-1.webp",
+        "alt": "Shaggy cream cushion with a black corner line"
+      },
+      {
+        "file": "15-2.webp",
+        "alt": "Back of the cream cushion, with black marks at the edge"
+      }
+    ],
+    "shoot": [
+      {
+        "file": "7337.webp",
+        "alt": "Cream cushion held up against the sky"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-16",
+    "name": "Cushion 16",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 42000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "16-1.webp",
+        "alt": "Long cream cushion with a dark brown fringe"
+      },
+      {
+        "file": "16-2.webp",
+        "alt": "Plain dark brown back of the fringed cushion"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-17",
+    "name": "Cushion 17",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 39500,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "17-1.webp",
+        "alt": "White bolster with large dark brown patches"
+      },
+      {
+        "file": "17-2.webp",
+        "alt": "White bolster with small dark brown spots"
+      }
+    ],
+    "shoot": [
+      {
+        "file": "7453.webp",
+        "alt": "Spotted bolster in dappled light on a stone floor"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-18",
+    "name": "Cushion 18",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 43500,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "18-1.webp",
+        "alt": "Fluffy cream bolster"
+      },
+      {
+        "file": "18-2.webp",
+        "alt": "Cream bolster seen from one end"
+      }
+    ],
+    "shoot": [
+      {
+        "file": "7433.webp",
+        "alt": "Cream bolster in bright sunlight on a stone floor"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-19",
+    "name": "Cushion 19",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 41000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "19-1.webp",
+        "alt": "Mottled brown and fawn cushion"
+      },
+      {
+        "file": "19-2.webp",
+        "alt": "Back of the mottled cushion"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-20",
+    "name": "Cushion 20",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 38500,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "20-1.webp",
+        "alt": "Long cream cushion fading to fawn at the ends"
+      },
+      {
+        "file": "20-2.webp",
+        "alt": "Back of the long cream and fawn cushion"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-21",
+    "name": "Cushion 21",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 44000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "21-1.webp",
+        "alt": "Dark brown cushion with narrow cream stripes"
+      },
+      {
+        "file": "21-2.webp",
+        "alt": "Plain brown back of the striped cushion"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-22",
+    "name": "Cushion 22",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 40500,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "22-1.webp",
+        "alt": "Very long dark brown bolster"
+      },
+      {
+        "file": "22-2.webp",
+        "alt": "One end of the long bolster"
+      },
+      {
+        "file": "22-3.webp",
+        "alt": "Middle of the long bolster"
+      },
+      {
+        "file": "22-4.webp",
+        "alt": "Other end of the long bolster"
+      }
+    ],
+    "shoot": [
+      {
+        "file": "7021.webp",
+        "alt": "Long dark bolster across the head of a bed"
+      },
+      {
+        "file": "7619.webp",
+        "alt": "Two people carrying the long bolster along a clifftop"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-23",
+    "name": "Cushion 23",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 46000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "23-1.webp",
+        "alt": "Dark brown bolster with white ends"
+      },
+      {
+        "file": "23-2.webp",
+        "alt": "Dark brown bolster showing one white end"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-24",
+    "name": "Cushion 24",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 39000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "24-1.webp",
+        "alt": "Cream cushion with a dark brown border on two sides"
+      },
+      {
+        "file": "24-2.webp",
+        "alt": "Back of the cream and brown cushion"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-25",
+    "name": "Cushion 25",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 42500,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "25-1.webp",
+        "alt": "Cream cushion with tufts of black wool in three corners"
+      },
+      {
+        "file": "25-2.webp",
+        "alt": "Back of the cream cushion, with one black band"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-26",
+    "name": "Cushion 26",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 41500,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "26-1.webp",
+        "alt": "Shaggy dark brown cushion with long tufts at the corners"
+      },
+      {
+        "file": "26-2.webp",
+        "alt": "Dark brown cushion seen from the side"
+      },
+      {
+        "file": "26-3.webp",
+        "alt": "Cream back of the dark brown cushion"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-27",
+    "name": "Cushion 27",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 40000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "27-1.webp",
+        "alt": "Long cushion in four blocks of cream and dark brown"
+      },
+      {
+        "file": "27-2.webp",
+        "alt": "Back of the four-block cushion"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-28",
+    "name": "Cushion 28",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 45000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "28-1.webp",
+        "alt": "Long shaggy cream cushion"
+      },
+      {
+        "file": "28-2.webp",
+        "alt": "Back of the long cream cushion"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-29",
+    "name": "Cushion 29",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 42000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "29-1.webp",
+        "alt": "Cream cushion with two dark brown tufts"
+      },
+      {
+        "file": "29-2.webp",
+        "alt": "Back of the cream cushion, with two dark brown tufts"
       }
     ],
     "status": "available",

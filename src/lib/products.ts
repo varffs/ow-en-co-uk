@@ -11,13 +11,19 @@ export type Product = {
   breed: string;
   size: string;
   /** The first photo is the one shown in the grid; the second appears on hover. */
-  images: { file: string; alt: string }[];
+  images: Photos;
+  /** Photo-shoot pictures of this cushion, from src/assets/photos. Shown on its page only. */
+  shoot?: Photos;
   status: 'available' | 'sold';
   /** Internal reminder that these details are not real yet. Never shown. */
   placeholder: boolean;
 };
 
+type Photos = { file: string; alt: string }[];
+
 const isText = (v: unknown) => typeof v === 'string' && v.trim() !== '';
+
+const arePhotos = (v: unknown): v is Photos => Array.isArray(v) && v.every((i) => isText(i?.file) && isText(i?.alt));
 
 const checks: Record<keyof Product, (v: unknown) => boolean> = {
   slug: (v) => typeof v === 'string' && /^[a-z0-9-]+$/.test(v),
@@ -26,7 +32,8 @@ const checks: Record<keyof Product, (v: unknown) => boolean> = {
   price: (v) => Number.isInteger(v) && (v as number) > 0,
   breed: isText,
   size: isText,
-  images: (v) => Array.isArray(v) && v.length > 0 && v.every((i) => isText(i?.file) && isText(i?.alt)),
+  images: (v) => arePhotos(v) && v.length > 0,
+  shoot: (v) => v === undefined || arePhotos(v),
   status: (v) => v === 'available' || v === 'sold',
   placeholder: (v) => typeof v === 'boolean',
 };
@@ -47,10 +54,15 @@ export function validateProducts(input: unknown): Product[] {
 
 export const products = validateProducts(data);
 
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/products/*.webp', { eager: true });
+type Files = Record<string, { default: ImageMetadata }>;
+const productFiles: Files = import.meta.glob('../assets/products/*.webp', { eager: true });
+const shootFiles: Files = import.meta.glob('../assets/photos/*.webp', { eager: true });
 
-export function productImage(file: string): ImageMetadata {
-  const found = files[`../assets/products/${file}`];
-  if (!found) throw new Error(`No photo called ${file} in src/assets/products`);
+function find(files: Files, folder: string, file: string): ImageMetadata {
+  const found = files[`../assets/${folder}/${file}`];
+  if (!found) throw new Error(`No photo called ${file} in src/assets/${folder}`);
   return found.default;
 }
+
+export const productImage = (file: string) => find(productFiles, 'products', file);
+export const shootImage = (file: string) => find(shootFiles, 'photos', file);

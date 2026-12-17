@@ -1,0 +1,14 @@
+---
+import { url } from '../lib/url';
+
+interface Props {
+  slug: string;
+  name: string;
+}
+const { slug, name } = Astro.props;
+---
+
+<div data-fade>
+  <button class="button" type="button" data-add={slug} data-name={name}>Add to basket</button>
+  <a class="button" href={url('/basket/')} data-added={slug} hidden>In your basket</a>
+</div>

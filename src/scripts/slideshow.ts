@@ -1,6 +1,11 @@
 import { nextReady } from '../lib/slides';
 
-const HOLD = 5000;
+/** How long the logo has the screen to itself before the first photo. */
+const LOGO_ALONE = 1500;
+/** From one photo to the next, including the fade. */
+const HOLD = 4000;
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function start(stage: HTMLElement) {
   const slides = [...stage.querySelectorAll<HTMLElement>('.slide')];
@@ -24,6 +29,7 @@ function start(stage: HTMLElement) {
     slides[current]?.classList.remove('is-active');
     slides[i]?.classList.add('is-active');
     stage.classList.add('has-photo');
+    stage.classList.toggle('is-wide', slides[i]?.classList.contains('wide'));
     current = i;
   };
   const advance = () => show(nextReady(current, ready));
@@ -37,18 +43,19 @@ function start(stage: HTMLElement) {
     if (!still && !document.hidden) timer = setInterval(advance, HOLD);
   };
 
-  load(0).then(async () => {
+  Promise.all([load(0), wait(LOGO_ALONE)]).then(async () => {
+    if (abort.signal.aborted) return;
     advance();
     if (still && current === 0) return;
-    const rest = slides.slice(1).map((_, i) =>
-      load(i + 1).then(() => {
-        if (current === -1) advance();
-      }),
-    );
-    if (abort.signal.aborted) return;
     run();
     document.addEventListener('visibilitychange', run, { signal: abort.signal });
-    await Promise.all(rest);
+    // One at a time, so the next photo due is never competing with later ones.
+    for (let i = 1; i < slides.length && !abort.signal.aborted; i++) {
+      const loaded = load(i).then(() => {
+        if (current === -1) advance();
+      });
+      await Promise.race([loaded, wait(HOLD)]);
+    }
   });
 
   document.addEventListener(

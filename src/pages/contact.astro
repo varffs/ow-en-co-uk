@@ -1,4 +1,6 @@
 ---
+import bedroom from '../assets/photos/6911.webp';
+import PhotoRow from '../components/PhotoRow.astro';
 import SignOff from '../components/SignOff.astro';
 import Base from '../layouts/Base.astro';
 ---
@@ -7,6 +9,7 @@ import Base from '../layouts/Base.astro';
   <h1 class="visually-hidden">Contact</h1>
   <div class="column">
     <p>Contact details to come</p>
+    <PhotoRow photos={[{ src: bedroom, alt: 'Sheepskin cushions on an unmade bed under a window, between bookshelves' }]} eager />
     <SignOff />
   </div>
 </Base>

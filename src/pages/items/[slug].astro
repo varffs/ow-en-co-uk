@@ -1,9 +1,10 @@
 ---
-import { Image } from 'astro:assets';
+import AddToBasket from '../../components/AddToBasket.astro';
+import PhotoRow from '../../components/PhotoRow.astro';
 import Base from '../../layouts/Base.astro';
 import { formatPrice } from '../../lib/basket';
-import { productImage, products, type Product } from '../../lib/products';
-import { url } from '../../lib/url';
+import { galleryRows } from '../../lib/gallery';
+import { productImage, products, shootImage, type Product } from '../../lib/products';
 
 export function getStaticPaths() {
   return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
@@ -12,16 +13,16 @@ export function getStaticPaths() {
 interface Props {
   product: Product;
 }
-const { slug, name, story, price, breed, size, images, status } = Astro.props.product;
-const [first, ...rest] = images;
-const photo = { widths: [440, 660, 900, 1300], sizes: '(max-width: 600px) 88vw, 439px', quality: 88 };
+const { slug, name, story, price, breed, size, images, shoot = [], status } = Astro.props.product;
+const photos = [
+  ...images.map(({ file, alt }) => ({ src: productImage(file), alt, cutout: true })),
+  ...shoot.map(({ file, alt }) => ({ src: shootImage(file), alt, cutout: false })),
+];
+const rows = galleryRows(photos.map((p) => ({ ...p, width: p.src.width, height: p.src.height })));
 ---
 
 <Base title={`${name}, Ow. En.`} description={story}>
-  <article>
-    <div class="first">
-      <Image data-fade class="cutout" src={productImage(first!.file)} alt={first!.alt} loading="eager" {...photo} />
-    </div>
+  <article class="column">
     <div class="details" data-fade>
       <h1>{name},</h1>
       <p>{story}</p>
@@ -30,80 +31,19 @@ const photo = { widths: [440, 660, 900, 1300], sizes: '(max-width: 600px) 88vw, 
         <li>Breed: {breed}</li>
         <li>Size: {size}</li>
       </ul>
-      {
-        status === 'sold' ? (
-          <p>Sold</p>
-        ) : (
-          <div class="action">
-            <button class="button" type="button" data-add={slug} data-name={name}>
-              Add to basket
-            </button>
-            <a class="button" href={url('/basket/')} data-added={slug} hidden>
-              In your basket
-            </a>
-          </div>
-        )
-      }
+      {status === 'sold' && <p>Sold</p>}
     </div>
-    {
-      rest.length > 0 && (
-        <div class="rest">
-          {rest.map(({ file, alt }) => (
-            <Image data-fade class="cutout" src={productImage(file)} alt={alt} loading="lazy" {...photo} />
-          ))}
-        </div>
-      )
-    }
+    {status === 'available' && <AddToBasket slug={slug} name={name} />}
+    {rows.map((row, i) => <PhotoRow photos={row} fadeEach eager={i === 0} />)}
+    {status === 'available' && <AddToBasket slug={slug} name={name} />}
   </article>
 </Base>
 
 <style>
-  article {
-    display: grid;
-    grid-template-columns: 439px 390px;
-    grid-template-rows: auto 1fr;
-    column-gap: 45px;
-    width: max-content;
-    margin: 0 auto;
-    padding: 65px 0 96px;
-  }
   .details {
-    grid-area: 1 / 2 / span 2;
-    position: sticky;
-    top: 99px;
-    align-self: start;
-    margin-top: 34px;
+    margin-bottom: 40px;
   }
   .details > * + * {
     margin-top: 1.15em;
-  }
-  .details > .action {
-    margin-top: 58px;
-  }
-  .rest {
-    grid-column: 1;
-  }
-  img {
-    width: 100%;
-  }
-  @media (max-width: 1250px) {
-    article {
-      grid-template-columns: 439fr 390fr;
-      width: min(874px, 100% - 2 * var(--edge));
-      padding-top: 120px;
-    }
-  }
-  @media (max-width: 600px) {
-    article {
-      display: block;
-      padding-top: 100px;
-    }
-    .details {
-      position: static;
-      margin: 12px 0 40px;
-    }
-    .details > .action {
-      margin-top: 32px;
-    }
   }
 </style>

@@ -48,7 +48,7 @@ document.addEventListener('click', (event) => {
   if (add) {
     store.write(addToBasket(store.read(products), add, products));
     refresh();
-    document.querySelector<HTMLElement>(`[data-added="${add}"]`)?.focus({ preventScroll: true });
+    button.parentElement?.querySelector<HTMLElement>('[data-added]')?.focus({ preventScroll: true });
     announce(`${name} added to your basket`);
   } else if (remove) {
     store.write(removeFromBasket(store.read(products), remove));

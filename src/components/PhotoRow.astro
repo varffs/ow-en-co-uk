@@ -1,0 +1,76 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  /** One or two photos. A pair shares one height, whatever the shapes. */
+  photos: { src: ImageMetadata; alt: string; cutout?: boolean }[];
+  /** Set where photos must fade one by one (see .cutout in global.css). */
+  fadeEach?: boolean;
+  eager?: boolean;
+}
+const { photos, fadeEach = false, eager = false } = Astro.props;
+const ratios = photos.map(({ src }) => src.width / src.height);
+const total = ratios.reduce((a, b) => a + b, 0);
+// Columns totalling under 1fr would leave part of the row empty.
+const columns = photos.length === 1 ? '1fr' : ratios.map((r) => `${r}fr`).join(' ');
+// A lone upright photo takes half the width, as it would in a pair.
+const half = photos.length === 1 && total <= 1;
+const sizes = (ratio: number) => {
+  const share = half ? 0.5 : ratio / total;
+  const of = (n: number) => Math.round(n * share);
+  return `(max-width: 600px) ${of(100)}vw, min(${of(95)}vw, ${of(127)}vh, ${of(1400)}px)`;
+};
+---
+
+<div class:list={['row', { half }]} style={`--columns: ${columns}`}>
+  {
+    photos.map(({ src, alt, cutout }, i) => (
+      <Image
+        src={src}
+        alt={alt}
+        class:list={{ cutout }}
+        data-fade={fadeEach ? '' : undefined}
+        widths={[400, 750, 1100, 1500, 2100, 2800].filter((w) => w <= src.width)}
+        sizes={sizes(ratios[i]!)}
+        quality={85}
+        loading={eager ? 'eager' : 'lazy'}
+      />
+    ))
+  }
+</div>
+
+<style>
+  .row {
+    --gap: 32px;
+    /* As wide as fits, without a pair of upright photos growing taller than the window. */
+    --width: min(100vw - 2 * var(--edge), 127svh, 1400px);
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: var(--gap);
+    width: var(--width);
+    /* Centred by margin: a transform would stop .cutout blending with the page. */
+    margin: 64px 0 64px calc(50% - var(--width) / 2);
+  }
+  .row + .row {
+    margin-top: calc(var(--gap) - 64px);
+  }
+  .half {
+    width: calc((var(--width) - var(--gap)) / 2);
+    margin-left: calc(50% - (var(--width) - var(--gap)) / 4);
+  }
+  img {
+    width: 100%;
+  }
+  @media (max-width: 600px) {
+    .row {
+      --gap: 10px;
+      --width: calc(100% + 2 * var(--edge));
+      margin-top: 36px;
+      margin-bottom: 36px;
+    }
+    .row + .row {
+      margin-top: calc(var(--gap) - 36px);
+    }
+  }
+</style>

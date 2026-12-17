@@ -1,11 +1,20 @@
 ---
-import { Image } from 'astro:assets';
+import hands from '../assets/photos/6842.webp';
+import picnic from '../assets/photos/6750.webp';
 import doorway from '../assets/photos/doorway.webp';
 import washingLine from '../assets/photos/washing-line.webp';
+import PhotoRow from '../components/PhotoRow.astro';
 import SignOff from '../components/SignOff.astro';
 import Base from '../layouts/Base.astro';
 
-const photo = { widths: [400, 750, 1100, 1500, 2100], sizes: '(max-width: 600px) 50vw, min(47vw, 66vh, 715px)', quality: 85 };
+const home = [
+  { src: washingLine, alt: 'A patched sheepskin pegged on a washing line between white sheets' },
+  { src: doorway, alt: 'Sheepskin cushions piled in a cottage doorway above a log store' },
+];
+const outside = [
+  { src: picnic, alt: 'Two people resting on cushions in long grass under a cloudy sky' },
+  { src: hands, alt: 'Two hands pressed into thick cream sheepskin' },
+];
 ---
 
 <Base title="Story, Ow. En.">
@@ -16,10 +25,7 @@ const photo = { widths: [400, 750, 1100, 1500, 2100], sizes: '(max-width: 600px)
       seriality of material, our winters are for comfort, wrapping up and bedding down. With the warmer season comes
       items to enhance being outside, think eating alfresco and dozing under trees.
     </p>
-    <div class="photos">
-      <Image src={washingLine} alt="A patched sheepskin pegged on a washing line between white sheets" {...photo} />
-      <Image src={doorway} alt="Sheepskin cushions piled in a cottage doorway above a log store" {...photo} />
-    </div>
+    <PhotoRow photos={home} eager />
     <p>
       We are starting off small and will stay that way, with zero desire to scale the practice. Keeping runs small
       enhances creativity in practice, allowing considered, careful, production to follow.
@@ -28,6 +34,7 @@ const photo = { widths: [400, 750, 1100, 1500, 2100], sizes: '(max-width: 600px)
       Our small size ensures that we can abide by the ethics of Ow.En throughout the process. Our hides come as a
       by-product of the meat industry, the fabric we use is deadstock.
     </p>
+    <PhotoRow photos={outside} />
     <p>
       Each sheepskin is unique, this by default makes every cushion one of a kind with their designs being led by the
       differences in each hide. Among the breeds we work with are Herdwick, Gotlands and Jacobs, each filled with wool
@@ -36,23 +43,3 @@ const photo = { widths: [400, 750, 1100, 1500, 2100], sizes: '(max-width: 600px)
     <SignOff />
   </div>
 </Base>
-
-<style>
-  .photos {
-    display: grid;
-    /* Matches the two photos' proportions, so they share one height. */
-    grid-template-columns: 374.4fr 351fr;
-    gap: 32px;
-    /* As wide as fits, without the photos growing taller than the window. */
-    width: min(100vw - 2 * var(--edge), 127svh, 1400px);
-    margin: 64px 0 64px 50%;
-    transform: translateX(-50%);
-  }
-  @media (max-width: 600px) {
-    .photos {
-      gap: 10px;
-      width: calc(100% + 2 * var(--edge));
-      margin-block: 36px;
-    }
-  }
-</style>

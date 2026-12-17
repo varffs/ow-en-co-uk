@@ -3,7 +3,7 @@ import { A, B, price, sold } from './data';
 
 const add = async (page: Page, slug: string) => {
   await page.goto(`items/${slug}/`);
-  await page.getByRole('button', { name: 'Add to basket' }).click();
+  await page.getByRole('button', { name: 'Add to basket' }).first().click();
 };
 const icon = (page: Page) => page.locator('header').getByRole('link', { name: /^Basket/ });
 const rows = (page: Page) => page.locator('[data-row]:visible');
@@ -15,7 +15,7 @@ test('add two, reload, remove, empty', async ({ page }) => {
   await expect(icon(page)).toHaveAccessibleName('Basket, 1 item');
   await add(page, B.slug);
   await expect(icon(page)).toHaveAccessibleName('Basket, 2 items');
-  await page.getByRole('link', { name: 'In your basket' }).click();
+  await page.getByRole('link', { name: 'In your basket' }).first().click();
   await expect(page).toHaveURL(/\/basket\/$/);
   await expect(rows(page)).toHaveCount(2);
   await expect(page.locator('main')).toContainText(`Total: ${price(A, B)}`);
@@ -35,7 +35,7 @@ test('add two, reload, remove, empty', async ({ page }) => {
 test('a cushion already in the basket says so when you return to it', async ({ page }) => {
   await add(page, A.slug);
   await page.reload();
-  await expect(page.getByRole('link', { name: 'In your basket' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'In your basket' }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add to basket' })).toHaveCount(0);
 });
 
@@ -59,7 +59,7 @@ test('works while browsing even if storage is blocked', async ({ page }) => {
     }),
   );
   await add(page, A.slug);
-  await page.getByRole('link', { name: 'In your basket' }).click();
+  await page.getByRole('link', { name: 'In your basket' }).first().click();
   await expect(rows(page)).toHaveCount(1);
 });
 
@@ -85,13 +85,13 @@ test('a saved basket shows before the photos have loaded', async ({ page }) => {
   await page.addInitScript((slug) => localStorage.setItem('owen-basket', JSON.stringify([slug])), A.slug);
   await page.route(/\.webp/, () => {});
   await page.goto(`items/${A.slug}/`, { waitUntil: 'commit' });
-  await expect(page.getByRole('link', { name: 'In your basket' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'In your basket' }).first()).toBeVisible();
   await expect(icon(page)).toHaveAccessibleName('Basket, 1 item');
 });
 
 test('buttons turn to an outline on hover without changing size', async ({ page }) => {
   await page.goto(`items/${A.slug}/`);
-  const button = page.getByRole('button', { name: 'Add to basket' });
+  const button = page.getByRole('button', { name: 'Add to basket' }).first();
   const before = await button.boundingBox();
   await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
   await button.hover();

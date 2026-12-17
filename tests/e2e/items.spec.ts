@@ -37,7 +37,7 @@ test('a cushion with one photo keeps it on hover', async ({ page }) => {
 test('item page has details and an add button, unless sold', async ({ page }) => {
   await page.goto(`items/${pair.slug}/`);
   await expect(page.locator('main')).toContainText(`Price: ${price(pair)}`);
-  await expect(page.getByRole('button', { name: 'Add to basket' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add to basket' }).first()).toBeVisible();
   if (!sold) return;
   await page.goto(`items/${sold.slug}/`);
   await expect(page.getByRole('button')).toHaveCount(0);
@@ -126,5 +126,61 @@ for (const [from, to] of [['story/', 'Items'], ['items/', 'Story']] as const) {
     }
     const clay = seen.filter(([, c]) => gap(c, [201, 139, 94]) < 3);
     if (clay.length) expect(clay.at(-1)![0] - clay[0]![0], 'time stuck on clay').toBeLessThan(70);
+  });
+}
+
+const withShoot = products.find((p) => p.shoot?.length && p.status === 'available')!;
+const without = products.find((p) => !p.shoot?.length && p.status === 'available')!;
+
+for (const width of [393, 1512]) {
+  test(`item page puts text where every page has it, then photos, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 982 });
+    await page.goto('contact/');
+    const usual = (await page.locator('.column > p').first().boundingBox())!;
+    for (const product of [withShoot, without]) {
+      await page.goto(`items/${product.slug}/`);
+      const name = (await page.locator('h1').boundingBox())!;
+      expect([name.x, name.y]).toEqual([usual.x, usual.y]);
+      const photos = await page
+        .locator('main img')
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+      expect(photos.length).toBe(product.images.length + (product.shoot?.length ?? 0));
+      const [front, back] = photos as [DOMRect, DOMRect];
+      expect(Math.abs(front.top - back.top)).toBeLessThan(1);
+      expect(back.left).toBeGreaterThan(front.right);
+      if (width > 1000) expect(front.width).toBeGreaterThan(580);
+
+      const buttons = page.getByRole('button', { name: 'Add to basket' });
+      await expect(buttons).toHaveCount(2);
+      const [top, bottom] = [(await buttons.first().boundingBox())!, (await buttons.last().boundingBox())!];
+      expect(top.y + top.height).toBeLessThan(front.top);
+      expect(bottom.y).toBeGreaterThan(Math.max(...photos.map((p) => p.bottom)));
+      expect(bottom.x).toBe(top.x);
+    }
+  });
+}
+
+test('adding from the bottom button changes both and keeps your place', async ({ page }) => {
+  await page.goto(`items/${withShoot.slug}/`);
+  await page.getByRole('button', { name: 'Add to basket' }).last().click();
+  const links = page.getByRole('link', { name: 'In your basket' });
+  await expect(links).toHaveCount(2);
+  await expect(links.last()).toBeFocused();
+});
+
+for (const width of [393, 1512]) {
+  test(`a leftover photo is centred at the same size as one of a pair at ${width}px`, async ({ page }) => {
+    const odd = products.find(
+      (p) => p.images.length === 2 && p.shoot?.length === 1 && p.shoot[0]!.file !== '7431.webp' && p.shoot[0]!.file !== '7433.webp',
+    );
+    test.skip(!odd, 'no cushion has a leftover photo');
+    await page.setViewportSize({ width, height: 982 });
+    await page.goto(`items/${odd!.slug}/`);
+    const boxes = await page
+      .locator('main img')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    const [front, , lone] = boxes as [DOMRect, DOMRect, DOMRect];
+    expect(Math.abs(lone.width - front.width)).toBeLessThan(1.5);
+    expect(Math.abs((lone.left + lone.right) / 2 - width / 2)).toBeLessThan(1);
   });
 }

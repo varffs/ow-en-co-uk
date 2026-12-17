@@ -19,11 +19,30 @@ test('shows the brown logo alone until a photo has loaded', async ({ page }) => 
   await expect(page.locator(active)).toHaveCount(1);
 });
 
-test('a photo that fails to load is skipped', async ({ page }) => {
-  await page.route(/washing-line.*\.webp/, (route) => route.abort());
+test('the logo has a moment alone, even when photos arrive at once', async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener('astro:page-load', () => {
+      const ready = performance.now();
+      new MutationObserver((_, o) => {
+        if (!document.querySelector('.slide.is-active')) return;
+        (window as any).alone = performance.now() - ready;
+        o.disconnect();
+      }).observe(document.querySelector('.stage')!, { subtree: true, attributes: true });
+    });
+  });
   await page.goto('');
+  await expect(page.locator(active)).toHaveCount(1);
+  expect(await page.evaluate(() => (window as any).alone)).toBeGreaterThan(1000);
+});
+
+test('a photo that fails to load is skipped', async ({ page }) => {
+  await page.goto('');
+  const second = await page.locator('.slide img').nth(1).getAttribute('src');
+  const name = second!.split('/').pop()!.split('.')[0];
+  await page.route(new RegExp(`/${name}\\.`), (route) => route.abort());
+  await page.reload();
   const seen = new Set<number>();
-  const end = Date.now() + 12000;
+  const end = Date.now() + 7500;
   while (Date.now() < end) {
     seen.add(await activeIndex(page));
     await page.waitForTimeout(200);
@@ -31,6 +50,23 @@ test('a photo that fails to load is skipped', async ({ page }) => {
   seen.delete(-1);
   expect([...seen].sort()).toEqual([0, 2]);
 });
+
+for (const [width, height] of [[1512, 982], [834, 1194], [393, 852]] as const) {
+  test(`portrait and landscape photos all fit the screen at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('');
+    const boxes = await page
+      .locator('.slide')
+      .evaluateAll((s) => s.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    expect(boxes.length).toBe(9);
+    expect(boxes.filter((b) => b.width > b.height).length).toBeGreaterThan(2);
+    for (const b of boxes) {
+      expect(b.left).toBeGreaterThanOrEqual(0);
+      expect(b.right).toBeLessThanOrEqual(width);
+      expect(b.top).toBeGreaterThanOrEqual(0);
+    }
+  });
+}
 
 test('holds on the first photo with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -49,7 +85,7 @@ test('coming back to home leaves one slideshow running', async ({ page }) => {
   await expect(page.locator(active)).toHaveCount(1);
   let changes = 0;
   let last = await activeIndex(page);
-  const end = Date.now() + 8500;
+  const end = Date.now() + 7000;
   while (Date.now() < end) {
     const now = await activeIndex(page);
     if (now !== last) changes++;
