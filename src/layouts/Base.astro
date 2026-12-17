@@ -46,5 +46,8 @@ const catalogue = products.map(({ slug, price, status }) => ({ slug, price, stat
       </filter>
     </svg>
     <script is:inline type="application/json" id="catalogue" set:html={JSON.stringify(catalogue)} />
+    <script>
+      import '../scripts/background';
+    </script>
   </body>
 </html>

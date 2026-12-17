@@ -1,0 +1,123 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { productImage, products } from '../../lib/products';
+import { url } from '../../lib/url';
+
+const photo = {
+  widths: [340, 500, 700, 1000],
+  sizes: '(max-width: 600px) 64vw, (max-width: 1512px) 22vw, 334px',
+  quality: 85,
+};
+---
+
+<Base title="Items, Ow. En." description="One-of-a-kind sheepskin cushions, made in Dorset.">
+  <h1 class="visually-hidden">Items</h1>
+  <div class="column">
+    <p>
+      Each sheepskin is unique, this by default makes every cushion one of a kind with their designs being led by the
+      differences in each hide. Among the breeds we work with are Herdwick, Gotlands and Jacobs, each filled with wool
+      noils from a local mill, our cushions are entirely sheep bar the thread.
+    </p>
+  </div>
+  <ul class="grid">
+    {
+      products.map(({ slug, name, images, status }, i) => {
+        const [first, second] = images;
+        return (
+          <li>
+            <a href={url(`/items/${slug}/`)} class:list={[{ swaps: second, sold: status === 'sold' }]}>
+              <span class="visually-hidden">{name}. </span>
+              <Image
+                class="cutout"
+                src={productImage(first!.file)}
+                alt={first!.alt}
+                loading={i < 4 ? 'eager' : 'lazy'}
+                {...photo}
+              />
+              {second && <Image class="cutout" src={productImage(second.file)} alt="" loading="lazy" {...photo} />}
+              {status === 'sold' && <span class="tag">Sold</span>}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</Base>
+
+<style>
+  .column {
+    padding-top: 88px;
+    padding-bottom: 66px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: min(136px, 9vw) min(121px, 8vw);
+    width: min(1023px, 67.66vw);
+    margin: 0 auto;
+    padding-bottom: 136px;
+  }
+  a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 5px;
+    background: var(--tile);
+    color: var(--ink-dark);
+    text-decoration: none;
+  }
+  a:focus-visible {
+    outline-color: var(--cream);
+  }
+  img {
+    grid-area: 1 / 1;
+    width: 74.14%;
+    transition: opacity 300ms ease;
+  }
+  img + img {
+    opacity: 0;
+  }
+  .sold img:first-of-type {
+    opacity: 0.5;
+  }
+  .tag {
+    position: absolute;
+    right: 20px;
+    bottom: 16px;
+  }
+  @media (hover: hover) {
+    .swaps:hover img {
+      opacity: 0;
+    }
+    .swaps:hover img + img {
+      opacity: 1;
+    }
+    .swaps.sold:hover img + img {
+      opacity: 0.5;
+    }
+  }
+  @media (max-width: 1250px) {
+    .column {
+      padding-top: 136px;
+    }
+    .grid {
+      width: calc(100% - 2 * var(--edge));
+      max-width: 1023px;
+      gap: 48px;
+      padding-bottom: 96px;
+    }
+  }
+  @media (max-width: 600px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      transition: none;
+    }
+  }
+</style>

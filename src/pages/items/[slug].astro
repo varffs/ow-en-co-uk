@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { formatPrice } from '../../lib/basket';
+import { productImage, products, type Product } from '../../lib/products';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+interface Props {
+  product: Product;
+}
+const { slug, name, story, price, breed, size, images, status } = Astro.props.product;
+const [first, ...rest] = images;
+const photo = { widths: [440, 660, 900, 1300], sizes: '(max-width: 600px) 88vw, 439px', quality: 88 };
+---
+
+<Base title={`${name}, Ow. En.`} description={story}>
+  <article>
+    <div class="first">
+      <Image class="cutout" src={productImage(first!.file)} alt={first!.alt} loading="eager" {...photo} />
+    </div>
+    <div class="details">
+      <h1>{name},</h1>
+      <p>{story}</p>
+      <ul>
+        <li>Price: {formatPrice(price)}</li>
+        <li>Breed: {breed}</li>
+        <li>Size: {size}</li>
+      </ul>
+      {
+        status === 'sold' ? (
+          <p>Sold</p>
+        ) : (
+          <button class="button" type="button" data-add={slug}>
+            Add to basket
+          </button>
+        )
+      }
+    </div>
+    {
+      rest.length > 0 && (
+        <div class="rest">
+          {rest.map(({ file, alt }) => (
+            <Image class="cutout" src={productImage(file)} alt={alt} loading="lazy" {...photo} />
+          ))}
+        </div>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  article {
+    display: grid;
+    grid-template-columns: 439px 390px;
+    grid-template-rows: auto 1fr;
+    column-gap: 45px;
+    width: max-content;
+    margin: 0 auto;
+    padding: 65px 0 96px;
+  }
+  .details {
+    grid-area: 1 / 2 / span 2;
+    position: sticky;
+    top: 99px;
+    align-self: start;
+    margin-top: 34px;
+  }
+  .details > * + * {
+    margin-top: 1.15em;
+  }
+  .details > .button {
+    margin-top: 58px;
+  }
+  .rest {
+    grid-column: 1;
+  }
+  img {
+    width: 100%;
+  }
+  @media (max-width: 1250px) {
+    article {
+      grid-template-columns: 439fr 390fr;
+      width: min(874px, 100% - 2 * var(--edge));
+      padding-top: 120px;
+    }
+  }
+  @media (max-width: 600px) {
+    article {
+      display: block;
+      padding-top: 100px;
+    }
+    .details {
+      position: static;
+      margin: 12px 0 40px;
+    }
+    .details > .button {
+      margin-top: 32px;
+    }
+  }
+</style>
