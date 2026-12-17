@@ -101,3 +101,20 @@ test('buttons turn to an outline on hover without changing size', async ({ page 
   await expect(button).toHaveCSS('border-top-width', '3px');
   expect(await button.boundingBox()).toEqual(before);
 });
+
+for (const width of [393, 1512]) {
+  test(`empty basket is one line, placed like the other text pages, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('contact/');
+    const usual = (await page.locator('.column > p').first().boundingBox())!;
+    await page.goto('basket/');
+    const line = page.locator('main p:visible');
+    await expect(line).toHaveText('Your basket is empty, go to the items');
+    const box = (await line.boundingBox())!;
+    expect([box.x, box.y]).toEqual([usual.x, usual.y]);
+    await expect(page.locator('main img:visible')).toHaveCount(0);
+    expect((await page.locator('main h1').boundingBox())!.width).toBeLessThanOrEqual(1);
+    await page.getByRole('link', { name: 'go to the items' }).click();
+    await expect(page).toHaveURL(/\/items\/$/);
+  });
+}
