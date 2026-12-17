@@ -1,0 +1,226 @@
+[
+  {
+    "slug": "cushion-1",
+    "name": "Cushion 1",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 40000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "01-1.webp",
+        "alt": "Chequered sheepskin cushion in grey-brown and cream"
+      },
+      {
+        "file": "01-2.webp",
+        "alt": "Plain dark brown back of the chequered cushion"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-2",
+    "name": "Cushion 2",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 45000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "02-1.webp",
+        "alt": "Dark brown sheepskin cushion with a cream spiral"
+      },
+      {
+        "file": "02-2.webp",
+        "alt": "Spiral cushion seen at an angle"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-3",
+    "name": "Cushion 3",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 42000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "03-1.webp",
+        "alt": "Shaggy cushion in black and white stripes"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-4",
+    "name": "Cushion 4",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 39500,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "04-1.webp",
+        "alt": "Brown sheepskin cushion with narrow cream stripes"
+      }
+    ],
+    "status": "sold",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-5",
+    "name": "Cushion 5",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 43500,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "05-1.webp",
+        "alt": "Cream cushion with a short white strap at the centre"
+      },
+      {
+        "file": "05-2.webp",
+        "alt": "Strap cushion seen at an angle"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-6",
+    "name": "Cushion 6",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 41000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "06-1.webp",
+        "alt": "Dark brown sheepskin bolster"
+      },
+      {
+        "file": "06-2.webp",
+        "alt": "Dark brown bolster seen at an angle"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-7",
+    "name": "Cushion 7",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 38500,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "07-1.webp",
+        "alt": "Cream cushion with a dark brown band across one corner"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-8",
+    "name": "Cushion 8",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 44000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "08-1.webp",
+        "alt": "Black and white chequered sheepskin cushion"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-9",
+    "name": "Cushion 9",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 40500,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "09-1.webp",
+        "alt": "Smooth white sheepskin bolster"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-10",
+    "name": "Cushion 10",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 46000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "10-1.webp",
+        "alt": "Black bolster with white stripes"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-11",
+    "name": "Cushion 11",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 39000,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "11-1.webp",
+        "alt": "Long slim bolster in mottled brown and cream"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-12",
+    "name": "Cushion 12",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 42500,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "12-1.webp",
+        "alt": "Fluffy cream cushion with dark brown tufts at the corners"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  },
+  {
+    "slug": "cushion-13",
+    "name": "Cushion 13",
+    "story": "Something to be said about this item. At least we can have some info about them.",
+    "price": 41500,
+    "breed": "To confirm",
+    "size": "To confirm",
+    "images": [
+      {
+        "file": "13-1.webp",
+        "alt": "Short-haired brown sheepskin bolster"
+      }
+    ],
+    "status": "available",
+    "placeholder": true
+  }
+]
