@@ -75,9 +75,32 @@ describe('checkout', () => {
     expect((await state('c1'))?.state).toBe('reserved');
     expect((await state('c2'))?.session).toBe('sess_1');
   });
+  test('a second checkout cannot take cushions from one still open', async () => {
+    await reserve(db, A, ['c1'], 'sess_1', T + 1000, T);
+    expect(await reserve(db, A, ['c1'], 'sess_2', T + 2000, T + 10)).toEqual({ ok: false, lost: ['c1'] });
+    expect(await sell(db, 'sess_1')).toEqual(['c1']);
+  });
+  test('a lapsed checkout can be replaced', async () => {
+    await reserve(db, A, ['c1'], 'sess_1', T + 1000, T);
+    expect(await reserve(db, A, ['c1'], 'sess_2', T + 5000, T + 2000)).toEqual({ ok: true });
+  });
+  test('the guard counts only the cushions asked for', async () => {
+    await reserve(db, A, ['c1', 'c2'], 'sess_1', T + 1000, T);
+    await hold(db, B, ['c3'], T);
+    // Same session id reused: rows already under it must not make up for a cushion not taken.
+    expect(await reserve(db, A, ['c3'], 'sess_1', T + 1000, T)).toEqual({ ok: false, lost: ['c3'] });
+  });
+  test('repeated slugs are reserved once', async () => {
+    expect(await reserve(db, A, ['c1', 'c1'], 'sess_1', T + 1000, T)).toEqual({ ok: true });
+  });
+  test('attachSession only moves this basket’s reservation', async () => {
+    await reserve(db, A, ['c1'], 'pending_x', T + 1000, T);
+    await attachSession(db, B, 'pending_x', 'cs_other');
+    expect((await state('c1'))?.session).toBe('pending_x');
+  });
   test('attachSession swaps the placeholder for Stripe’s id', async () => {
     await reserve(db, A, ['c1'], 'pending_x', T + 1000, T);
-    await attachSession(db, 'pending_x', 'cs_test_1');
+    await attachSession(db, A, 'pending_x', 'cs_test_1');
     expect((await state('c1'))?.session).toBe('cs_test_1');
   });
   test('sell turns a session’s reservations into sales, once', async () => {

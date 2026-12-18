@@ -47,8 +47,10 @@ export async function release(db: D1Database, basket: string, slug: string) {
 }
 
 /**
- * Reserves every cushion for a checkout, or none of them. Each must be free, this basket's, or
- * lapsed. `until` is when the reservation runs out (the Stripe session's expiry plus grace).
+ * Reserves every cushion for a checkout, or none of them. Each must be free, held by this basket,
+ * already reserved for this same session, or lapsed. A cushion in another checkout that is still open,
+ * even this basket's, is not taken: that session could still be paid. `until` is when the reservation
+ * runs out (the Stripe session's expiry plus grace).
  */
 export async function reserve(
   db: D1Database,
@@ -58,13 +60,17 @@ export async function reserve(
   until: number,
   now: number,
 ): Promise<{ ok: true } | { ok: false; lost: string[] }> {
+  slugs = [...new Set(slugs)];
   const writes = slugs.map((slug) =>
     db
       .prepare(
         `INSERT INTO stock (slug, state, basket, session, until, wp_told, updated) VALUES (?1, 'reserved', ?2, ?3, ?4, 0, ?5)
          ON CONFLICT (slug) DO UPDATE SET state = 'reserved', basket = excluded.basket, session = excluded.session,
            until = excluded.until, updated = excluded.updated
-         WHERE stock.state != 'sold' AND (stock.basket = excluded.basket OR stock.until < ?5)`,
+         WHERE stock.state != 'sold'
+           AND ((stock.state = 'held' AND stock.basket = excluded.basket)
+             OR (stock.state = 'reserved' AND stock.session = excluded.session)
+             OR stock.until < ?5)`,
       )
       .bind(slug, basket, session, until, now),
   );
@@ -73,9 +79,10 @@ export async function reserve(
     .prepare(
       `INSERT INTO stock (slug, state, updated)
        SELECT 'guard', 'not-all-reserved', 0
-       WHERE (SELECT count(*) FROM stock WHERE session = ?1 AND state = 'reserved') < ?2`,
+       WHERE (SELECT count(*) FROM stock
+              WHERE session = ?1 AND state = 'reserved' AND slug IN (${slugs.map((_, i) => `?${i + 3}`).join(', ')})) < ?2`,
     )
-    .bind(session, slugs.length);
+    .bind(session, slugs.length, ...slugs);
   try {
     await db.batch([...writes, guard]);
     return { ok: true };
@@ -85,15 +92,22 @@ export async function reserve(
       .bind(...slugs)
       .all<Row>();
     const lost = rows.results
-      .filter((r) => r.state === 'sold' || (r.basket !== basket && (r.until ?? 0) >= now))
+      .filter(
+        (r) =>
+          r.state === 'sold' ||
+          ((r.until ?? 0) >= now && !(r.state === 'held' && r.basket === basket) && r.session !== session),
+      )
       .map((r) => r.slug);
     return { ok: false, lost };
   }
 }
 
-/** Replaces the id a reservation was made under with the Stripe session's own id. */
-export async function attachSession(db: D1Database, placeholder: string, session: string) {
-  await db.prepare('UPDATE stock SET session = ? WHERE session = ?').bind(session, placeholder).run();
+/** Replaces the id this basket's reservation was made under with the Stripe session's own id. */
+export async function attachSession(db: D1Database, basket: string, placeholder: string, session: string) {
+  await db
+    .prepare("UPDATE stock SET session = ? WHERE session = ? AND basket = ? AND state = 'reserved'")
+    .bind(session, placeholder, basket)
+    .run();
 }
 
 /** A paid session: its reserved cushions become sold. Returns them; a repeat returns nothing. */
