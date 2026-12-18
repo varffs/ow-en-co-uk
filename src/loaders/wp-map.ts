@@ -24,24 +24,36 @@ type Block = { type: 'paragraph'; html: string } | { type: 'heading'; text: stri
 
 const PAGES = ['story', 'contact', 'shop', 'terms', 'privacy'] as const;
 
-/** Inline HTML down to links (http, https, mailto), emphasis and line breaks; everything else goes, text stays. */
+/**
+ * Inline HTML down to links (http, https, mailto), emphasis and line breaks; everything else goes, text stays.
+ * The output is rebuilt from complete tags it recognises; every other angle bracket is escaped, so a broken or
+ * unclosed tag ends up as visible text, never as markup.
+ */
 export function sanitiseInline(html: string): string {
   const cleaned = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, '');
+  const escapeText = (text: string) => text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const links: boolean[] = [];
-  return cleaned
-    .replace(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g, (_, close: string, name: string, attributes: string) => {
-      const tag = name.toLowerCase();
-      if (tag === 'em' || tag === 'strong') return `<${close}${tag}>`;
-      if (tag === 'br') return close ? '' : '<br>';
-      if (tag !== 'a') return '';
-      if (close) return links.pop() ? '</a>' : '';
+  let out = '';
+  let last = 0;
+  for (const match of cleaned.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^<>]*)>/g)) {
+    out += escapeText(cleaned.slice(last, match.index));
+    last = match.index + match[0].length;
+    const [, close, name, attributes] = match as unknown as [string, string, string, string];
+    const tag = name.toLowerCase();
+    if (tag === 'em' || tag === 'strong') out += `<${close}${tag}>`;
+    else if (tag === 'br') out += close ? '' : '<br>';
+    else if (tag === 'a' && close) out += links.pop() ? '</a>' : '';
+    else if (tag === 'a') {
       const href = attributes.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
       const value = href ? (href[1] ?? href[2] ?? href[3] ?? '') : '';
       const safe = /^(https?:|mailto:)/i.test(decodeEntities(value).replace(/[\s\u0000-\u001f]/g, ''));
       links.push(safe);
-      return safe ? `<a href="${value.replace(/"/g, '&quot;').replace(/</g, '&lt;')}">` : '';
-    })
-    .replace(/<(?![a-z/])/gi, '&lt;');
+      if (safe) out += `<a href="${value.replace(/"/g, '&quot;')}">`;
+    }
+  }
+  out += escapeText(cleaned.slice(last));
+  // Close anything left open, so text after this block isn't swallowed into a link or emphasis.
+  return out + links.filter(Boolean).map(() => '</a>').join('');
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };

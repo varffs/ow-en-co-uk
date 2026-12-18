@@ -77,6 +77,17 @@ describe('sanitising text', () => {
       'Fish &amp; chips <a href="https://e.com/?a=1&amp;b=&quot;2&quot;">x</a>',
     );
   });
+  test('an unclosed tag cannot slip through', () => {
+    const out = sanitiseInline('hi <img src=x onerror=alert(1)//');
+    expect(out).not.toMatch(/<img/i);
+    expect(out).toBe('hi &lt;img src=x onerror=alert(1)//');
+  });
+  test('stray angle brackets are escaped', () => {
+    expect(sanitiseInline('a < b > c <<em>d</em>')).toBe('a &lt; b &gt; c &lt;<em>d</em>');
+  });
+  test('a broken script tag cannot slip through', () => {
+    expect(sanitiseInline('<scr<script>ipt>alert(1)</script>')).not.toMatch(/<script|<scr/i);
+  });
   test('unknown block types are ignored', () => {
     expect(blocksFromContent('<p>a</p><table><tr><td>x</td></tr></table><h3>b</h3>')).toEqual([
       { type: 'paragraph', html: 'a' },
