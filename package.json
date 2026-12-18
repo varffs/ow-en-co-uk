@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "photos": "node scripts/process-photos.mjs",
-    "db:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local"
+    "db:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local",
+    "test:wp": "node wordpress/test/check.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",

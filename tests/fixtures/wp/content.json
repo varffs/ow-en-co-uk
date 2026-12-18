@@ -1,0 +1,150 @@
+{
+  "cushions": [
+    {
+      "slug": "swirl",
+      "name": "Swirl",
+      "order": 1,
+      "story": "A spiral.",
+      "price": 399.5,
+      "breed": "Jacob",
+      "size": "40cm",
+      "cutouts": [
+        {
+          "id": 7,
+          "url": "http://127.0.0.1:9400/wp-content/uploads/2026/12/02-1.webp",
+          "alt": "Swirl cushion, front",
+          "width": 2500,
+          "height": 2500,
+          "modified": 1797612874
+        }
+      ],
+      "shoot": [],
+      "sold": false
+    },
+    {
+      "slug": "bramble",
+      "name": "Bramble",
+      "order": 2,
+      "story": "Made from a Herdwick fleece.",
+      "price": 425,
+      "breed": "Herdwick",
+      "size": "45cm x 45cm",
+      "cutouts": [
+        {
+          "id": 4,
+          "url": "http://127.0.0.1:9400/wp-content/uploads/2026/12/01-1.webp",
+          "alt": "Chequered cushion, front",
+          "width": 2500,
+          "height": 2500,
+          "modified": 1797612872
+        },
+        {
+          "id": 6,
+          "url": "http://127.0.0.1:9400/wp-content/uploads/2026/12/01-2.webp",
+          "alt": "Chequered cushion, back",
+          "width": 2500,
+          "height": 2500,
+          "modified": 1797612873
+        }
+      ],
+      "shoot": [
+        {
+          "id": 9,
+          "url": "http://127.0.0.1:9400/wp-content/uploads/2026/12/6750-scaled.webp",
+          "alt": "Shoot photo 6750",
+          "width": 2560,
+          "height": 1920,
+          "modified": 1797612876
+        }
+      ],
+      "sold": false
+    }
+  ],
+  "pages": [
+    {
+      "slug": "privacy",
+      "content": "<p class=\"wp-block-paragraph\">Stripe takes payment.</p>",
+      "photos": []
+    },
+    {
+      "slug": "terms",
+      "content": "<h2 class=\"wp-block-heading\">Returns</h2><p class=\"wp-block-paragraph\">Fourteen days.</p><ul class=\"wp-block-list\"><li>One</li><li>Two</li></ul>",
+      "photos": []
+    },
+    {
+      "slug": "shop",
+      "content": "<p class=\"wp-block-paragraph\">Every cushion is one of a kind.</p>",
+      "photos": []
+    },
+    {
+      "slug": "contact",
+      "content": "<p class=\"wp-block-paragraph\">Write to us.</p>",
+      "photos": [
+        {
+          "id": 11,
+          "url": "http://127.0.0.1:9400/wp-content/uploads/2026/12/6911-scaled.webp",
+          "alt": "Shoot photo 6911",
+          "width": 2560,
+          "height": 1920,
+          "modified": 1797612879
+        }
+      ]
+    },
+    {
+      "slug": "story",
+      "content": "<p class=\"wp-block-paragraph\">One.</p><p class=\"wp-block-paragraph\">Two <a href=\"https://example.com\">link</a>.</p><p class=\"wp-block-paragraph\">Three.</p><p class=\"wp-block-paragraph\">Four.</p>",
+      "photos": [
+        {
+          "id": 9,
+          "url": "http://127.0.0.1:9400/wp-content/uploads/2026/12/6750-scaled.webp",
+          "alt": "Shoot photo 6750",
+          "width": 2560,
+          "height": 1920,
+          "modified": 1797612876
+        },
+        {
+          "id": 10,
+          "url": "http://127.0.0.1:9400/wp-content/uploads/2026/12/6842-scaled.webp",
+          "alt": "Shoot photo 6842",
+          "width": 1920,
+          "height": 2560,
+          "modified": 1797612878
+        },
+        {
+          "id": 11,
+          "url": "http://127.0.0.1:9400/wp-content/uploads/2026/12/6911-scaled.webp",
+          "alt": "Shoot photo 6911",
+          "width": 2560,
+          "height": 1920,
+          "modified": 1797612879
+        },
+        {
+          "id": 12,
+          "url": "http://127.0.0.1:9400/wp-content/uploads/2026/12/doorway-scaled.webp",
+          "alt": "Shoot photo doorway",
+          "width": 1920,
+          "height": 2560,
+          "modified": 1797612881
+        }
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "id": 12,
+      "url": "http://127.0.0.1:9400/wp-content/uploads/2026/12/doorway-scaled.webp",
+      "alt": "Shoot photo doorway",
+      "width": 1920,
+      "height": 2560,
+      "modified": 1797612881
+    },
+    {
+      "id": 10,
+      "url": "http://127.0.0.1:9400/wp-content/uploads/2026/12/6842-scaled.webp",
+      "alt": "Shoot photo 6842",
+      "width": 1920,
+      "height": 2560,
+      "modified": 1797612878
+    }
+  ]
+}
