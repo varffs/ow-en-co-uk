@@ -48,7 +48,7 @@ test('a photo that fails to load is skipped', async ({ page }) => {
   await page.route(new RegExp(`/${name}\\.`), (route) => route.abort());
   await page.reload();
   const seen = new Set<number>();
-  const end = Date.now() + 7500;
+  const end = Date.now() + 9000;
   while (Date.now() < end) {
     seen.add(await activeIndex(page));
     await page.waitForTimeout(200);
@@ -89,16 +89,16 @@ test('coming back to home leaves one slideshow running', async ({ page }) => {
   await expect(page).toHaveURL(/story/);
   await page.goBack();
   await expect(page.locator(active)).toHaveCount(1);
-  let changes = 0;
-  let last = await activeIndex(page);
-  const end = Date.now() + 7000;
+  // Photos come one at a time, with the logo alone in between.
+  const shown: number[] = [await activeIndex(page)];
+  const end = Date.now() + 8000;
   while (Date.now() < end) {
     const now = await activeIndex(page);
-    if (now !== last) changes++;
-    last = now;
+    expect(await page.locator(active).count()).toBeLessThanOrEqual(1);
+    if (now !== -1 && now !== shown.at(-1)) shown.push(now);
     await page.waitForTimeout(100);
   }
-  expect(changes).toBe(1);
+  expect(shown).toHaveLength(2);
 });
 
 for (const [w, h, tone] of [
@@ -145,9 +145,10 @@ test('arriving before the previous page finished loading still runs one slidesho
   await expect(page).toHaveURL(/shop/);
   await page.goBack();
   await expect(page.locator(active)).toHaveCount(1);
+  // Never two at once (the logo has the screen alone between photos).
   const end = Date.now() + 14000;
   while (Date.now() < end) {
-    expect(await page.locator(active).count()).toBe(1);
+    expect(await page.locator(active).count()).toBeLessThanOrEqual(1);
     await page.waitForTimeout(150);
   }
 });
@@ -172,3 +173,32 @@ for (const [width, height] of [[393, 660], [375, 553], [430, 740], [834, 1090]] 
     }
   });
 }
+
+test('each photo shows plain, takes the light logo, then both fade out to the logo alone', async ({ page }) => {
+  await page.addInitScript(() => {
+    const log = ((window as any).log = [] as [number, string][]);
+    const state = () =>
+      [...document.querySelectorAll('.slide')]
+        .map((el, i) => (el.classList.contains('is-active') || el.classList.contains('is-marked') ? `${i}:${el.className.match(/is-\w+/g)!.join('+')}` : ''))
+        .filter(Boolean)
+        .join(' ') || 'logo';
+    new MutationObserver(() => {
+      const now = state();
+      if (log.at(-1)?.[1] !== now) log.push([performance.now(), now]);
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  });
+  await page.goto('');
+  await expect(page.locator(active)).toHaveCount(1);
+  // When it arrives, the photo carries no logo.
+  await page.waitForTimeout(1100);
+  await expect(page.locator(`${active} .logo`)).toHaveCSS('opacity', '0');
+  await page.waitForTimeout(6000);
+  const log: [number, string][] = await page.evaluate(() => (window as any).log);
+  const states = log.map(([, s]) => s);
+  const from = states.indexOf('0:is-active');
+  expect(states.slice(from, from + 5)).toEqual(['0:is-active', '0:is-active+is-marked', '0:is-marked', 'logo', expect.stringMatching(/^\d:is-active$/)]);
+  // The logo has the screen to itself for a moment before the next photo.
+  const alone = log.find(([, s]) => s === 'logo' && log.indexOf(log.find(([, x]) => x === '0:is-marked')!) < log.findIndex(([, x]) => x === s))!;
+  const next = log[log.indexOf(alone) + 1]!;
+  expect(next[0] - alone[0]).toBeGreaterThan(300);
+});

@@ -36,4 +36,4 @@ Clicking a photo enlarges it.
 ## Tune the feel
 
 - Colour fade: `--checkpoint` in `src/styles/global.css`, timings at the top of `src/scripts/background.ts`
-- Slideshow pace: `LOGO_ALONE` (logo by itself at the start) and `HOLD` (time per photo) in `src/scripts/slideshow.ts`
+- Slideshow pace: `LOGO_ALONE` (logo by itself at the start), `PHOTO` (plain photo), `MARKED` (light logo on the photo), `FADE_OUT` and `BETWEEN` (logo alone between photos) in `src/scripts/slideshow.ts`; the fade lengths match in `src/pages/index.astro`

@@ -1,9 +1,21 @@
 import { nextReady } from '../lib/slides';
 
+// Each photo: fades in over the logo, plain; the light logo fades in on top of it;
+// the two fade out together, back to the logo alone; then the next photo.
+// Timings in milliseconds. The fades themselves are set in index.astro.
+
 /** How long the logo has the screen to itself before the first photo, loading time included. */
 const LOGO_ALONE = 1250;
-/** From one photo to the next, including the fade. */
-const HOLD = 4000;
+/** From the photo starting to fade in until the light logo starts to appear. */
+const PHOTO = 3000;
+/** The light logo fading in (700ms in index.astro), and a moment with it in place. */
+const MARKED = 1000;
+/** The photo and light logo fading out together (index.astro). */
+const FADE_OUT = 1000;
+/** The logo alone between one photo and the next. */
+const BETWEEN = 500;
+/** One whole turn, used to pace loading. */
+const HOLD = PHOTO + MARKED + FADE_OUT + BETWEEN;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -33,47 +45,52 @@ function start(stage: HTMLElement) {
   };
 
   const show = (i: number) => {
-    if (i === current || i < 0) return;
-    slides[current]?.classList.remove('is-active');
     slides[i]?.classList.add('is-active');
     stage.classList.add('has-photo');
     stage.classList.toggle('is-wide', slides[i]?.classList.contains('wide'));
     current = i;
   };
-  const advance = () => show(nextReady(current, ready));
 
-  let timer: ReturnType<typeof setInterval> | undefined;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const abort = new AbortController();
+  /** Waits, then waits on while the tab is hidden; false once the visitor has left the page. */
+  const pause = async (ms: number) => {
+    await wait(ms);
+    while (document.hidden && !abort.signal.aborted) await wait(250);
+    return !abort.signal.aborted;
+  };
 
-  const run = () => {
-    clearInterval(timer);
-    if (!still && !document.hidden) timer = setInterval(advance, HOLD);
+  const cycle = async () => {
+    for (;;) {
+      const next = nextReady(current, ready);
+      if (next < 0 || !ready[next]) {
+        if (!(await pause(250))) return;
+        continue;
+      }
+      show(next);
+      if (still || !(await pause(PHOTO))) return;
+      const slide = slides[next]!;
+      slide.classList.add('is-marked');
+      if (!(await pause(MARKED))) return;
+      slide.classList.remove('is-active');
+      stage.classList.remove('has-photo', 'is-wide');
+      if (!(await pause(FADE_OUT))) return;
+      slide.classList.remove('is-marked');
+      if (!(await pause(BETWEEN))) return;
+    }
   };
 
   Promise.all([load(0), wait(LOGO_ALONE - logoShownFor())]).then(async () => {
     if (abort.signal.aborted) return;
-    advance();
-    if (still && current === 0) return;
-    run();
-    document.addEventListener('visibilitychange', run, { signal: abort.signal });
+    cycle();
+    if (still) return;
     // One at a time, so the next photo due is never competing with later ones.
     for (let i = 1; i < slides.length && !abort.signal.aborted; i++) {
-      const loaded = load(i).then(() => {
-        if (current === -1) advance();
-      });
-      await Promise.race([loaded, wait(HOLD)]);
+      await Promise.race([load(i), wait(HOLD)]);
     }
   });
 
-  document.addEventListener(
-    'astro:before-swap',
-    () => {
-      clearInterval(timer);
-      abort.abort();
-    },
-    { once: true },
-  );
+  document.addEventListener('astro:before-swap', () => abort.abort(), { once: true });
 }
 
 document.addEventListener('astro:page-load', () => {

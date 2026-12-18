@@ -54,14 +54,23 @@ import Base from '../layouts/Base.astro';
     opacity: 0;
     visibility: hidden;
     transform: translate(-50%, -50%);
+    /* Fading out takes the light logo with it (timings match scripts/slideshow.ts). */
     transition:
-      opacity 1200ms ease-in-out,
-      visibility 0s 1200ms;
+      opacity 1000ms ease-in-out,
+      visibility 0s 1000ms;
   }
   .slide:global(.is-active) {
     opacity: 1;
     visibility: visible;
     transition-delay: 0s;
+  }
+  /* The light logo comes in on the photo only as it is about to go. */
+  .slide > :global(.logo) {
+    opacity: 0;
+    transition: opacity 700ms ease-in-out;
+  }
+  .slide:global(.is-marked) > :global(.logo) {
+    opacity: 1;
   }
   .slide img {
     width: 100%;
@@ -87,7 +96,7 @@ import Base from '../layouts/Base.astro';
     }
     /* Here the logo only shows where it crosses the photo. */
     .stage > :global(.logo) {
-      transition: opacity 1200ms ease-in-out;
+      transition: opacity 1000ms ease-in-out;
     }
     .stage:global(.has-photo) > :global(.logo) {
       opacity: 0;
@@ -107,7 +116,7 @@ import Base from '../layouts/Base.astro';
   }
   @media (prefers-reduced-motion: reduce) {
     .slide,
-    .stage > :global(.logo) {
+    .stage :global(.logo) {
       transition: none !important;
     }
   }
