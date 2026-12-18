@@ -2,7 +2,7 @@ import cloudflare from '@astrojs/cloudflare';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://owen-shop.workers.dev',
+  site: process.env.SITE_URL || 'https://owen-shop.workers.dev',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
   // Pages are prerendered at build; only src/pages/api/* run on request.
