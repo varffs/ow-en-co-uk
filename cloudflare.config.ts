@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from 'cf/config';
+import { bindings, defineConfig, triggers } from 'cf/config';
 
 /** The stock database's id on the client's account (set in CI); locally a fixed stand-in id. */
 const D1_ID = process.env.OWEN_D1_ID || '00000000-0000-4000-8000-000000000000';
@@ -8,6 +8,9 @@ export default defineConfig({
   worker: {
     name: 'owen-shop',
     compatibilityDate: '2026-12-01',
+    entrypoint: './src/worker.ts',
+    // Retries telling WordPress about sales (src/server/sync.ts).
+    triggers: [triggers.scheduled({ schedule: '*/15 * * * *' })],
     env: {
       /** Holds, checkout reservations and sales (see migrations/). */
       DB: bindings.d1({ name: 'owen-stock', id: D1_ID }),
@@ -25,6 +28,15 @@ export default defineConfig({
       STRIPE_KEY: bindings.secret(),
       /** Signing secret of the Stripe webhook endpoint (whsec_…). */
       STRIPE_WEBHOOK_SECRET: bindings.secret(),
+      /** WordPress, and the shop user that may mark cushions sold (application password). */
+      WP_URL: bindings.text(process.env.WP_URL || ''),
+      WP_SOLD_USER: bindings.secret(),
+      WP_SOLD_PASSWORD: bindings.secret(),
+      /** Starting a rebuild: this repository, and a token allowed only to do that. */
+      GITHUB_REPO: bindings.text(process.env.GITHUB_REPOSITORY || 'varffs/ow-en-co-uk'),
+      GITHUB_TOKEN: bindings.secret(),
+      /** Shared with the deploy workflow, which calls /api/sync/ after each deploy. */
+      SYNC_SECRET: bindings.secret(),
     },
   },
 });

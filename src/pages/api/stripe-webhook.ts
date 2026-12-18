@@ -1,5 +1,8 @@
 import type { APIRoute } from 'astro';
 import { env } from '../../server/env';
+import { requestRebuild } from '../../server/rebuild';
+import { markTold } from '../../server/stock';
+import { markSold } from '../../server/wordpress';
 import { stripe } from '../../server/stripe';
 import { handleEvent, verifyEvent } from '../../server/webhook';
 
@@ -18,9 +21,8 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     await handleEvent(event, {
       db: env.DB,
-      // Filled in with WordPress and the rebuild signal in Task 8.
-      markSold: async () => {},
-      rebuild: async () => {},
+      markSold: async (slugs) => markTold(env.DB, await markSold(env, slugs)),
+      rebuild: (reason) => requestRebuild(env, reason),
     });
   } catch (error) {
     console.error('Stripe event not handled, Stripe will retry:', error);

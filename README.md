@@ -23,9 +23,27 @@ Once, on the client's Cloudflare account (Patrick is a member). The `cf` CLI rep
 2. `npx cf d1 create owen-stock` and note the database id.
 3. In the dashboard, create an API token for that account with: Workers Scripts Edit, D1 Edit,
    Account Settings Read. Nothing else.
-4. In GitHub (repo settings): secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `OWEN_D1_ID`; variable
-   `SITE_URL` (the `workers.dev` address until the domain moves, e.g. `https://owen-shop.<account>.workers.dev`).
+4. In GitHub (repo settings):
+   - secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `OWEN_D1_ID`, `SYNC_SECRET` (any long random string);
+   - variables `SITE_URL` (the `workers.dev` address until the domain moves, e.g.
+     `https://owen-shop.<account>.workers.dev`), `WP_URL` (WordPress's address), `SHIPPING_RATES`,
+     `SHIPPING_COUNTRIES` (see Stripe below).
 5. Re-run the workflow. The site appears at the `workers.dev` address; `/api/health/` should say `"db":true`.
+6. Secrets on the Worker, each with `npx cf workers secrets update <NAME>`:
+   - `SYNC_SECRET`: the same string as in GitHub;
+   - `WP_SOLD_USER`, `WP_SOLD_PASSWORD`: the WordPress shop user and its application password
+     (`wordpress/owen-cms/README.md`);
+   - `GITHUB_TOKEN`: a fine-grained token for this repository with only Contents: Read and write, so the shop can
+     start a rebuild after a sale;
+   - `STRIPE_KEY`, `STRIPE_WEBHOOK_SECRET`: see Stripe below.
+
+## How content and sales move
+
+- Saving in WordPress asks GitHub to rebuild (about two minutes later); the build reads WordPress
+  (`src/loaders/`), deploys, then `scripts/sync-stock.mjs` puts back on sale anything unticked in WordPress.
+- A sale ticks Sold in WordPress and asks for a rebuild. If WordPress is down, the sale still stands (the stock
+  database decides) and the Worker retries every 15 minutes (`src/worker.ts`).
+- Without `WP_URL`, builds use `src/content/local/` (as the tests do).
 
 Until step 4 is done the workflow builds and tests but does not deploy. The GitHub Pages prototype stays up at
 its last version until go-live.

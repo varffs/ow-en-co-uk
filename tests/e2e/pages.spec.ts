@@ -119,3 +119,8 @@ test('api is live', async ({ request }) => {
   expect(response.status()).toBe(200);
   expect(await response.json()).toEqual({ ok: true, db: true });
 });
+
+test('putting cushions back on sale needs the deploy secret', async ({ request }) => {
+  const response = await request.post('api/sync/', { data: { unsold: ['cushion-1'] } });
+  expect(response.status()).toBe(401);
+});

@@ -10,3 +10,4 @@ playwright-report
 .cloudflare/
 .dev.vars
 .secrets
+src/assets/wp/

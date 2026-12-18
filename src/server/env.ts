@@ -10,6 +10,12 @@ export type Env = {
   SHIPPING_COUNTRIES: string;
   STRIPE_KEY: string;
   STRIPE_WEBHOOK_SECRET: string;
+  WP_URL: string;
+  WP_SOLD_USER: string;
+  WP_SOLD_PASSWORD: string;
+  GITHUB_REPO: string;
+  GITHUB_TOKEN: string;
+  SYNC_SECRET: string;
 };
 
 const list = (value: string) => value.split(',').map((s) => s.trim()).filter(Boolean);
