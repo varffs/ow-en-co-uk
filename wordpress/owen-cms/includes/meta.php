@@ -24,7 +24,12 @@ function owen_register_meta(): void {
             'single' => true,
             'default' => $photos ? [] : ($field['type'] === 'boolean' ? false : ($field['type'] === 'number' ? 0 : '')),
             'show_in_rest' => $photos ? ['schema' => $ids] : true,
-            'auth_callback' => fn() => current_user_can('edit_posts'),
+            'auth_callback' => fn($allowed, $meta_key, $post_id) => current_user_can('edit_post', $post_id),
+            'sanitize_callback' => match (true) {
+                $photos => 'owen_sanitize_ids',
+                $key === 'owen_price' => fn($value) => max(0, round((float) $value, 2)),
+                default => null,
+            },
         ]);
     }
     register_post_meta('page', 'owen_photos', [
@@ -32,12 +37,18 @@ function owen_register_meta(): void {
         'single' => true,
         'default' => [],
         'show_in_rest' => ['schema' => $ids],
-        'auth_callback' => fn() => current_user_can('edit_pages'),
+        'auth_callback' => fn($allowed, $meta_key, $post_id) => current_user_can('edit_post', $post_id),
+        'sanitize_callback' => 'owen_sanitize_ids',
     ]);
+}
+
+/** Keeps only ids of images in the media library, in order. */
+function owen_sanitize_ids($value): array {
+    $ids = array_filter(array_map('intval', (array) $value));
+    return array_values(array_filter($ids, fn($id) => wp_attachment_is_image($id)));
 }
 
 /** Attachment ids from a comma-separated form value, keeping order and only real images. */
 function owen_parse_ids(string $value): array {
-    $ids = array_filter(array_map('intval', explode(',', $value)));
-    return array_values(array_filter($ids, fn($id) => wp_attachment_is_image($id)));
+    return owen_sanitize_ids(explode(',', $value));
 }

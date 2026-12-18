@@ -4,6 +4,7 @@ defined('ABSPATH') || exit;
 /* Cushion edit screen: plain fields, no body text. */
 add_action('add_meta_boxes_cushion', function () {
     add_meta_box('owen-cushion', 'Cushion', 'owen_cushion_box', 'cushion', 'normal', 'high');
+    remove_meta_box('postcustom', 'cushion', 'normal');
 });
 
 function owen_cushion_box(WP_Post $post): void {
@@ -28,7 +29,7 @@ add_action('save_post_cushion', function (int $id) {
     if (!current_user_can('edit_post', $id)) return;
     $text = fn($key) => sanitize_text_field(wp_unslash($_POST[$key] ?? ''));
     update_post_meta($id, 'owen_story', sanitize_textarea_field(wp_unslash($_POST['owen_story'] ?? '')));
-    update_post_meta($id, 'owen_price', round((float) ($_POST['owen_price'] ?? 0), 2));
+    update_post_meta($id, 'owen_price', max(0, round((float) ($_POST['owen_price'] ?? 0), 2)));
     update_post_meta($id, 'owen_breed', $text('owen_breed'));
     update_post_meta($id, 'owen_size', $text('owen_size'));
     update_post_meta($id, 'owen_cutouts', owen_parse_ids($text('owen_cutouts')));

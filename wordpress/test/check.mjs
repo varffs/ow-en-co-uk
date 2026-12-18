@@ -1,7 +1,8 @@
 // Acceptance check for the WordPress plugin: boots WordPress Playground (no Docker) with the plugin and
 // sample content from setup.php, checks the endpoints and permissions, and saves the content endpoint's
 // response to tests/fixtures/wp/content.json for the site's loader tests.
-//   node wordpress/test/check.mjs
+//   node wordpress/test/check.mjs            run the checks
+//   node wordpress/test/check.mjs --serve    then keep WordPress running (for building the site against it)
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -71,6 +72,15 @@ try {
     assert.ok(bramble.cutouts[0].width > 0 && bramble.cutouts[0].modified);
     assert.equal(bramble.shoot.length, 1);
   });
+  await check('password-protected cushions are left out', async () => {
+    assert.ok(!first.cushions.some((c) => c.slug === 'locked'));
+  });
+  await check('someone who can only write posts cannot add or edit cushions', async () => {
+    const edit = await api(`/wp/v2/cushion/${test.cushions[0]}`, { method: 'POST', user: test.writer, body: JSON.stringify({ meta: { owen_price: 1 } }) });
+    assert.ok([401, 403].includes(edit.status), `edit: status ${edit.status}`);
+    const add = await api('/wp/v2/cushion', { method: 'POST', user: test.writer, body: JSON.stringify({ title: 'Mine', status: 'publish' }) });
+    assert.ok([401, 403].includes(add.status), `add: status ${add.status}`);
+  });
   await check('pages come as rendered text with their photos', async () => {
     const story = first.pages.find((p) => p.slug === 'story');
     assert.match(story.content, /<p[^>]*>Two <a href="https:\/\/example.com">link<\/a>.<\/p>/);
@@ -116,8 +126,23 @@ try {
     assert.equal(requests[0].url, 'https://api.github.com/repos/example/ow-en/dispatches');
     assert.deepEqual(JSON.parse(requests[0].body), { event_type: 'rebuild' });
   });
+  await check('photo fields keep only images, and prices stay positive', async () => {
+    const response = await api(`/wp/v2/cushion/${test.cushions[1]}`, {
+      method: 'POST', user: test.admin,
+      body: JSON.stringify({ meta: { owen_shoot: [test.pdf, 999999, test.image], owen_price: -5 } }),
+    });
+    const text = await response.text();
+    assert.equal(response.status, 200, text);
+    const meta = JSON.parse(text).meta;
+    assert.deepEqual(meta.owen_shoot, [test.image]);
+    assert.equal(meta.owen_price, 0);
+  });
 } finally {
-  server.kill();
+  if (!process.argv.includes('--serve')) server.kill();
 }
 console.log(results.join('\n'));
+if (process.argv.includes('--serve')) {
+  console.log(`WordPress running at ${site} (Ctrl-C to stop)`);
+  await new Promise(() => {});
+}
 process.exit(results.some((r) => r.startsWith('FAIL')) ? 1 : 0);

@@ -19,7 +19,7 @@ add_action('rest_api_init', function () {
 
 /** A photo as the build needs it: where to download it, its description, size and when it last changed. */
 function owen_rest_photo(int $id): ?array {
-    $url = wp_get_attachment_url($id);
+    $url = wp_attachment_is_image($id) ? wp_get_attachment_url($id) : false;
     if (!$url) return null;
     $meta = wp_get_attachment_metadata($id) ?: [];
     return [
@@ -37,8 +37,8 @@ function owen_rest_photos($ids): array {
 }
 
 function owen_rest_content(): array {
-    $cushions = get_posts(['post_type' => 'cushion', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => ['menu_order' => 'ASC', 'ID' => 'ASC']]);
-    $pages = get_posts(['post_type' => 'page', 'post_status' => 'publish', 'numberposts' => -1, 'post_name__in' => OWEN_PAGES]);
+    $cushions = get_posts(['post_type' => 'cushion', 'post_status' => 'publish', 'has_password' => false, 'numberposts' => -1, 'orderby' => ['menu_order' => 'ASC', 'ID' => 'ASC']]);
+    $pages = get_posts(['post_type' => 'page', 'post_status' => 'publish', 'has_password' => false, 'numberposts' => -1, 'post_name__in' => OWEN_PAGES]);
     return [
         'cushions' => array_map(fn(WP_Post $c) => [
             'slug' => $c->post_name,

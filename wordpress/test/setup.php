@@ -28,6 +28,9 @@ $cushion = fn($title, $order, $status, $meta) => wp_insert_post([
 ]);
 $c1 = $cushion('Bramble', 2, 'publish', ['owen_story' => 'Made from a Herdwick fleece.', 'owen_price' => 425, 'owen_breed' => 'Herdwick', 'owen_size' => '45cm x 45cm', 'owen_cutouts' => [$front, $back], 'owen_shoot' => [$shoot[0]], 'owen_sold' => false]);
 $c2 = $cushion('Swirl', 1, 'publish', ['owen_story' => 'A spiral.', 'owen_price' => 399.5, 'owen_breed' => 'Jacob', 'owen_size' => '40cm', 'owen_cutouts' => [$plain], 'owen_sold' => false]);
+$locked = $cushion('Locked', 4, 'publish', ['owen_story' => 'Secret.', 'owen_price' => 100, 'owen_breed' => 'x', 'owen_size' => 'x', 'owen_cutouts' => [$plain]]);
+wp_update_post(['ID' => $locked, 'post_password' => 'secret']);
+$pdf = wp_insert_attachment(['post_mime_type' => 'application/pdf', 'post_title' => 'Invoice', 'post_status' => 'inherit'], wp_upload_bits('invoice.pdf', null, '%PDF-1.4')['file']);
 $cushion('Draft', 3, 'draft', ['owen_story' => 'Not ready.', 'owen_price' => 100, 'owen_breed' => 'x', 'owen_size' => 'x', 'owen_cutouts' => [$plain]]);
 
 $page = fn($slug, $title, $content, $photos = []) => wp_insert_post([
@@ -48,9 +51,13 @@ owen_add_roles();
 $shopUser = wp_insert_user(['user_login' => 'shop', 'user_pass' => wp_generate_password(), 'role' => 'owen_shop']);
 [$shopPassword] = WP_Application_Passwords::create_new_application_password($shopUser, ['name' => 'worker']);
 $adminPassword = WP_Application_Passwords::create_new_application_password(1, ['name' => 'test'])[0];
+$writer = wp_insert_user(['user_login' => 'writer', 'user_pass' => wp_generate_password(), 'role' => 'author']);
+$writerPassword = WP_Application_Passwords::create_new_application_password($writer, ['name' => 'test'])[0];
 
 file_put_contents(wp_upload_dir()['basedir'] . '/owen-test.json', json_encode([
     'shop' => ['user' => 'shop', 'password' => $shopPassword],
     'admin' => ['user' => 'admin', 'password' => $adminPassword],
+    'writer' => ['user' => 'writer', 'password' => $writerPassword],
+    'pdf' => $pdf, 'image' => $plain,
     'cushions' => [$c1, $c2], 'noAlt' => $noAlt,
 ]));

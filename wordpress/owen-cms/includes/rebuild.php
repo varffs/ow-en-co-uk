@@ -9,7 +9,8 @@ defined('ABSPATH') || exit;
 const OWEN_REBUILD_DELAY = 120;
 
 function owen_schedule_rebuild(): void {
-    if (!current_user_can('edit_posts')) return;
+    // Editors only: the shop's own user (marking sold) and anyone else don't trigger builds.
+    if (!current_user_can('edit_cushions')) return;
     wp_clear_scheduled_hook('owen_rebuild');
     wp_schedule_single_event(time() + OWEN_REBUILD_DELAY, 'owen_rebuild');
 }
