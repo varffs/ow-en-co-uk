@@ -4,19 +4,19 @@ import PhotoRow from '../../components/PhotoRow.astro';
 import Base from '../../layouts/Base.astro';
 import { formatPrice } from '../../lib/basket';
 import { galleryRows } from '../../lib/gallery';
-import { productImage, products, shootImage, type Product } from '../../lib/products';
+import { getProducts, type Product } from '../../lib/content';
 
-export function getStaticPaths() {
-  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+export async function getStaticPaths() {
+  return (await getProducts()).map((product) => ({ params: { slug: product.slug }, props: { product } }));
 }
 
 interface Props {
   product: Product;
 }
-const { slug, name, story, price, breed, size, images, shoot = [], status } = Astro.props.product;
+const { slug, name, story, price, breed, size, images, shoot, sold } = Astro.props.product;
 const photos = [
-  ...images.map(({ file, alt }) => ({ src: productImage(file), alt, cutout: true })),
-  ...shoot.map(({ file, alt }) => ({ src: shootImage(file), alt, cutout: false })),
+  ...images.map((photo) => ({ ...photo, cutout: true })),
+  ...shoot.map((photo) => ({ ...photo, cutout: false })),
 ];
 const rows = galleryRows(photos.map((p) => ({ ...p, width: p.src.width, height: p.src.height })));
 ---
@@ -31,12 +31,12 @@ const rows = galleryRows(photos.map((p) => ({ ...p, width: p.src.width, height: 
         <li>Breed: {breed}</li>
         <li>Size: {size}</li>
       </ul>
-      {status === 'sold' && <p>Sold</p>}
+      {sold && <p>Sold</p>}
     </div>
-    {status === 'available' && <AddToBasket slug={slug} name={name} />}
+    {!sold && <AddToBasket slug={slug} name={name} />}
     {rows.map((row, i) => <PhotoRow photos={row} gallery eager={i === 0} />)}
     {
-      status === 'available' && (
+      !sold && (
         <div class="after">
           <AddToBasket slug={slug} name={name} />
         </div>

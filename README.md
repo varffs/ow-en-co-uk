@@ -15,20 +15,20 @@ Pushing to `main` publishes to GitHub Pages.
 
 ## Edit the shop
 
-Cushions live in `src/data/products.json`. Prices are in pence. Set `status` to `sold` to take one off sale.
-The first photo listed is the grid photo and the second
-appears on hover. Keep `slug` the same once a page has been shared. The build stops with a clear message if an entry is wrong.
+All content lives in content collections (`src/content.config.ts`, shapes in `src/lib/schemas.ts`). Without
+WordPress it comes from `src/content/local/`:
 
-**Add cushion photos:** put full-size files in `raw/cushions/` named like `14-1.png` (cushion 14, first photo),
-or as exported from Figma (`14.First 1.png`), then run `npm run photos`. New cushions are added to
-`products.json` with stand-in details; existing details are kept. `raw/` is not committed.
+- `products.json`: cushions. Prices in pence; `sold` takes one off sale; `order` is grid order. The first photo is
+  the grid photo and the second appears on hover. Keep `slug` the same once a page has been shared.
+- `pages.json`: text for Story, Contact, Shop, Terms and Privacy, as paragraphs, headings and lists. Story takes
+  exactly four photos (pairs after paragraphs one and three), Contact one.
+- `slides.json`: the home slideshow, in order.
 
-**Shoot photos:** put them in `raw/photos/` and run `npm run photos`. They keep their file name, so `7619.jpg` becomes
-`7619.webp` and can be traced back to the photographer's original. Then use them:
+Photo paths are relative to the JSON file. The build stops with a clear message if an entry is wrong.
 
-- Home slideshow: add a line to `src/data/slides.ts`. Portrait and landscape both work.
-- A cushion's page: add a `shoot` list to it in `products.json`, with the same shape as `images`.
-- Story and Contact: the photos are listed at the top of `src/pages/story.astro` and in `src/pages/contact.astro`.
+**Add photos:** put full-size cushion files in `raw/cushions/` named like `14-1.png` (cushion 14, first photo), or
+as exported from Figma (`14.First 1.png`), and shoot photos in `raw/photos/`, then run `npm run photos`. Shoot
+photos keep their file name, so `7619.jpg` becomes `7619.webp`. `raw/` is not committed.
 
 On a cushion's page photos run two to a row: product photos, then upright shoot photos, then landscapes at full width.
 Clicking a photo enlarges it.

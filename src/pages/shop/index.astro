@@ -1,9 +1,12 @@
 ---
 import { Image } from 'astro:assets';
+import RichText from '../../components/RichText.astro';
 import Base from '../../layouts/Base.astro';
-import { productImage, products } from '../../lib/products';
+import { getPage, getProducts } from '../../lib/content';
 import { url } from '../../lib/url';
 
+const products = await getProducts();
+const intro = await getPage('shop');
 const photo = {
   widths: [340, 500, 700, 1000],
   sizes: '(max-width: 600px) 64vw, (max-width: 1512px) 22vw, 334px',
@@ -14,29 +17,25 @@ const photo = {
 <Base title="Shop, Ow. En." description="One-of-a-kind sheepskin cushions, made in Dorset.">
   <h1 class="visually-hidden">Shop</h1>
   <div class="column">
-    <p>
-      Each sheepskin is unique, this by default makes every cushion one of a kind with their designs being led by the
-      differences in each hide. Among the breeds we work with are Herdwick, Gotlands and Jacobs, each filled with wool
-      noils from a local mill, our cushions are entirely sheep bar the thread.
-    </p>
+    <RichText blocks={intro.blocks} />
   </div>
   <ul class="grid">
     {
-      products.map(({ slug, name, images, status }, i) => {
+      products.map(({ slug, name, images, sold }, i) => {
         const [first, second] = images;
         return (
           <li>
-            <a href={url(`/shop/${slug}/`)} class:list={[{ swaps: second, sold: status === 'sold' }]}>
+            <a href={url(`/shop/${slug}/`)} class:list={[{ swaps: second, sold }]}>
               <span class="visually-hidden">{name}. </span>
               <Image
                 class="cutout"
-                src={productImage(first!.file)}
+                src={first!.src}
                 alt={first!.alt}
                 loading={i < 4 ? 'eager' : 'lazy'}
                 {...photo}
               />
-              {second && <Image class="cutout" src={productImage(second.file)} alt="" loading="lazy" {...photo} />}
-              {status === 'sold' && <span class="tag">Sold</span>}
+              {second && <Image class="cutout" src={second.src} alt="" loading="lazy" {...photo} />}
+              {sold && <span class="tag">Sold</span>}
             </a>
           </li>
         );

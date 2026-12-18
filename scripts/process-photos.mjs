@@ -1,12 +1,10 @@
-// Turns full-size exports in raw/ (git-ignored) into web-sized photos, and adds any
-// new cushions to products.json. Cushion files can keep their Figma names, such as
-// "14.First 1.png". Details already in products.json are left alone.
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+// Turns full-size exports in raw/ (git-ignored) into web-sized photos. Cushion files can
+// keep their Figma names, such as "14.First 1.png". Cushion details live in WordPress
+// (or src/content/local/products.json when building without it).
+import { mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { parsePhotoName, syncProducts } from './photo-names.mjs';
+import { parsePhotoName } from './photo-names.mjs';
 import { webSized } from './web-sized.mjs';
-
-const DATA = 'src/data/products.json';
 
 async function convert(from, to, max) {
   const { width, height, size } = await webSized(from, max).toFile(to);
@@ -34,7 +32,3 @@ for (const file of await photosIn('raw/cushions')) {
   const name = `${String(photo.number).padStart(2, '0')}-${photo.angle}.webp`;
   await convert(`raw/cushions/${file}`, `src/assets/products/${name}`, 2500);
 }
-
-const existing = JSON.parse(await readFile(DATA, 'utf8').catch(() => '[]'));
-const files = (await readdir('src/assets/products')).filter((f) => f.endsWith('.webp'));
-await writeFile(DATA, `${JSON.stringify(syncProducts(existing, files), null, 2)}\n`);

@@ -1,0 +1,33 @@
+---
+import RichText from './RichText.astro';
+import Base from '../layouts/Base.astro';
+import { getPage } from '../lib/content';
+
+// Terms and Privacy: a heading and the text from the content, nothing else.
+interface Props {
+  id: 'terms' | 'privacy';
+  title: string;
+}
+const { id, title } = Astro.props;
+const { blocks } = await getPage(id);
+---
+
+<Base title={`${title}, Ow. En.`}>
+  <div class="column">
+    <h1>{title},</h1>
+    <RichText blocks={blocks} />
+  </div>
+</Base>
+
+<style>
+  h1 {
+    margin-bottom: 1.15em;
+  }
+  .column :global(h2) {
+    margin-top: 1.15em;
+  }
+  .column :global(ul) {
+    padding-left: 1em;
+    list-style: disc;
+  }
+</style>

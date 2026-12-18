@@ -2,11 +2,11 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { formatPrice } from '../lib/basket';
-import { productImage, products } from '../lib/products';
+import { getProducts } from '../lib/content';
 import { url } from '../lib/url';
 
 // Every cushion on sale gets a hidden row; basket-ui.ts reveals the ones in the basket.
-const available = products.filter((p) => p.status === 'available');
+const available = (await getProducts()).filter((p) => !p.sold);
 ---
 
 <Base title="Your basket, Ow. En.">
@@ -21,7 +21,7 @@ const available = products.filter((p) => p.status === 'available');
               <Image
                 data-fade
                 class="cutout"
-                src={productImage(images[0]!.file)}
+                src={images[0]!.src}
                 alt=""
                 widths={[300, 450, 600, 900]}
                 sizes="(max-width: 600px) 40vw, 299px"

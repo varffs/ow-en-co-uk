@@ -8,30 +8,30 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "01-1.webp",
+        "src": "../../assets/products/01-1.webp",
         "alt": "Chequered sheepskin cushion in grey-brown and cream"
       },
       {
-        "file": "01-2.webp",
+        "src": "../../assets/products/01-2.webp",
         "alt": "Plain dark brown back of the chequered cushion"
       }
     ],
     "shoot": [
       {
-        "file": "7317.webp",
+        "src": "../../assets/photos/7317.webp",
         "alt": "Chequered cushion held up against a blue sky"
       },
       {
-        "file": "7306.webp",
+        "src": "../../assets/photos/7306.webp",
         "alt": "A person holding the chequered cushion beside the sea"
       },
       {
-        "file": "7444.webp",
+        "src": "../../assets/photos/7444.webp",
         "alt": "Chequered cushion in dappled light on a stone floor"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 1
   },
   {
     "slug": "cushion-2",
@@ -42,30 +42,30 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "02-1.webp",
+        "src": "../../assets/products/02-1.webp",
         "alt": "Dark brown sheepskin cushion with a cream spiral"
       },
       {
-        "file": "02-2.webp",
+        "src": "../../assets/products/02-2.webp",
         "alt": "Spiral cushion seen at an angle"
       },
       {
-        "file": "02-3.webp",
+        "src": "../../assets/products/02-3.webp",
         "alt": "Plain dark brown back of the spiral cushion"
       }
     ],
     "shoot": [
       {
-        "file": "7330.webp",
+        "src": "../../assets/photos/7330.webp",
         "alt": "Spiral cushion held up against the sea and sky"
       },
       {
-        "file": "7325.webp",
+        "src": "../../assets/photos/7325.webp",
         "alt": "Spiral cushion held high above the horizon"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 2
   },
   {
     "slug": "cushion-3",
@@ -76,16 +76,16 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "03-1.webp",
+        "src": "../../assets/products/03-1.webp",
         "alt": "Short brown bolster with paler flecks"
       },
       {
-        "file": "03-2.webp",
+        "src": "../../assets/products/03-2.webp",
         "alt": "Brown bolster seen from one end"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 3
   },
   {
     "slug": "cushion-4",
@@ -96,22 +96,22 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "04-1.webp",
+        "src": "../../assets/products/04-1.webp",
         "alt": "Long brown bolster with pale patches"
       },
       {
-        "file": "04-2.webp",
+        "src": "../../assets/products/04-2.webp",
         "alt": "Back of the long brown bolster"
       }
     ],
     "shoot": [
       {
-        "file": "6966.webp",
+        "src": "../../assets/photos/6966.webp",
         "alt": "Long brown bolster across a bed"
       }
     ],
-    "status": "sold",
-    "placeholder": true
+    "sold": true,
+    "order": 4
   },
   {
     "slug": "cushion-5",
@@ -122,22 +122,22 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "05-1.webp",
+        "src": "../../assets/products/05-1.webp",
         "alt": "Shaggy dark brown bolster"
       },
       {
-        "file": "05-2.webp",
+        "src": "../../assets/products/05-2.webp",
         "alt": "Dark brown bolster seen at an angle"
       }
     ],
     "shoot": [
       {
-        "file": "6973.webp",
+        "src": "../../assets/photos/6973.webp",
         "alt": "Dark brown bolster on a bed"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 5
   },
   {
     "slug": "cushion-8",
@@ -148,30 +148,30 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "08-1.webp",
+        "src": "../../assets/products/08-1.webp",
         "alt": "Smooth cream cushion with a short white stripe of longer wool"
       },
       {
-        "file": "08-2.webp",
+        "src": "../../assets/products/08-2.webp",
         "alt": "Cream cushion with a white stripe, seen at an angle"
       },
       {
-        "file": "08-3.webp",
+        "src": "../../assets/products/08-3.webp",
         "alt": "Cream cushion with a white stripe, seen from the other side"
       }
     ],
     "shoot": [
       {
-        "file": "7347.webp",
+        "src": "../../assets/photos/7347.webp",
         "alt": "Cream cushion held up against the sky"
       },
       {
-        "file": "7350.webp",
+        "src": "../../assets/photos/7350.webp",
         "alt": "Two hands holding the cream cushion above the sea"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 6
   },
   {
     "slug": "cushion-9",
@@ -182,26 +182,26 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "09-1.webp",
+        "src": "../../assets/products/09-1.webp",
         "alt": "Shaggy chequered cushion in white and dark brown"
       },
       {
-        "file": "09-2.webp",
+        "src": "../../assets/products/09-2.webp",
         "alt": "Chequered cushion seen from the side"
       },
       {
-        "file": "09-3.webp",
+        "src": "../../assets/products/09-3.webp",
         "alt": "Plain cream back of the chequered cushion"
       }
     ],
     "shoot": [
       {
-        "file": "7407.webp",
+        "src": "../../assets/photos/7407.webp",
         "alt": "Chequered cushion in dappled light on a stone floor"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 7
   },
   {
     "slug": "cushion-10",
@@ -212,30 +212,30 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "10-1.webp",
+        "src": "../../assets/products/10-1.webp",
         "alt": "Dark brown bolster with three cream stripes"
       },
       {
-        "file": "10-2.webp",
+        "src": "../../assets/products/10-2.webp",
         "alt": "Striped bolster seen at an angle"
       },
       {
-        "file": "10-3.webp",
+        "src": "../../assets/products/10-3.webp",
         "alt": "Back of the striped bolster"
       }
     ],
     "shoot": [
       {
-        "file": "6443.webp",
+        "src": "../../assets/photos/6443.webp",
         "alt": "A person holding the striped bolster in front of a green cloth"
       },
       {
-        "file": "5648.webp",
+        "src": "../../assets/photos/5648.webp",
         "alt": "Close view of the striped bolster in a patch of light"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 8
   },
   {
     "slug": "cushion-11",
@@ -246,16 +246,16 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "11-1.webp",
+        "src": "../../assets/products/11-1.webp",
         "alt": "Cream cushion with a curving black shape"
       },
       {
-        "file": "11-2.webp",
+        "src": "../../assets/products/11-2.webp",
         "alt": "Back of the cream cushion, with a brown shape"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 9
   },
   {
     "slug": "cushion-12",
@@ -266,26 +266,26 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "12-1.webp",
+        "src": "../../assets/products/12-1.webp",
         "alt": "Cream cushion with two tufts of long black wool"
       },
       {
-        "file": "12-2.webp",
+        "src": "../../assets/products/12-2.webp",
         "alt": "Tufted cushion seen at an angle"
       },
       {
-        "file": "12-3.webp",
+        "src": "../../assets/products/12-3.webp",
         "alt": "Plain cream back of the tufted cushion"
       }
     ],
     "shoot": [
       {
-        "file": "7431.webp",
+        "src": "../../assets/photos/7431.webp",
         "alt": "Tufted cushion in sunlight on a stone floor"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 10
   },
   {
     "slug": "cushion-13",
@@ -296,26 +296,26 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "13-1.webp",
+        "src": "../../assets/products/13-1.webp",
         "alt": "Shaggy cushion in white and dark brown stripes"
       },
       {
-        "file": "13-2.webp",
+        "src": "../../assets/products/13-2.webp",
         "alt": "Striped cushion seen at an angle"
       },
       {
-        "file": "13-3.webp",
+        "src": "../../assets/products/13-3.webp",
         "alt": "Back of the striped cushion"
       }
     ],
     "shoot": [
       {
-        "file": "6847.webp",
+        "src": "../../assets/photos/6847.webp",
         "alt": "Two hands pressed into the striped cushion"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 11
   },
   {
     "slug": "cushion-14",
@@ -326,22 +326,22 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "14-1.webp",
+        "src": "../../assets/products/14-1.webp",
         "alt": "Smooth white bolster"
       },
       {
-        "file": "14-2.webp",
+        "src": "../../assets/products/14-2.webp",
         "alt": "White bolster from the other side"
       }
     ],
     "shoot": [
       {
-        "file": "7441.webp",
+        "src": "../../assets/photos/7441.webp",
         "alt": "White bolster in dappled light on a stone floor"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 12
   },
   {
     "slug": "cushion-15",
@@ -352,22 +352,22 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "15-1.webp",
+        "src": "../../assets/products/15-1.webp",
         "alt": "Shaggy cream cushion with a black corner line"
       },
       {
-        "file": "15-2.webp",
+        "src": "../../assets/products/15-2.webp",
         "alt": "Back of the cream cushion, with black marks at the edge"
       }
     ],
     "shoot": [
       {
-        "file": "7337.webp",
+        "src": "../../assets/photos/7337.webp",
         "alt": "Cream cushion held up against the sky"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 13
   },
   {
     "slug": "cushion-16",
@@ -378,16 +378,16 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "16-1.webp",
+        "src": "../../assets/products/16-1.webp",
         "alt": "Long cream cushion with a dark brown fringe"
       },
       {
-        "file": "16-2.webp",
+        "src": "../../assets/products/16-2.webp",
         "alt": "Plain dark brown back of the fringed cushion"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 14
   },
   {
     "slug": "cushion-17",
@@ -398,22 +398,22 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "17-1.webp",
+        "src": "../../assets/products/17-1.webp",
         "alt": "White bolster with large dark brown patches"
       },
       {
-        "file": "17-2.webp",
+        "src": "../../assets/products/17-2.webp",
         "alt": "White bolster with small dark brown spots"
       }
     ],
     "shoot": [
       {
-        "file": "7453.webp",
+        "src": "../../assets/photos/7453.webp",
         "alt": "Spotted bolster in dappled light on a stone floor"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 15
   },
   {
     "slug": "cushion-18",
@@ -424,22 +424,22 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "18-1.webp",
+        "src": "../../assets/products/18-1.webp",
         "alt": "Fluffy cream bolster"
       },
       {
-        "file": "18-2.webp",
+        "src": "../../assets/products/18-2.webp",
         "alt": "Cream bolster seen from one end"
       }
     ],
     "shoot": [
       {
-        "file": "7433.webp",
+        "src": "../../assets/photos/7433.webp",
         "alt": "Cream bolster in bright sunlight on a stone floor"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 16
   },
   {
     "slug": "cushion-19",
@@ -450,16 +450,16 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "19-1.webp",
+        "src": "../../assets/products/19-1.webp",
         "alt": "Mottled brown and fawn cushion"
       },
       {
-        "file": "19-2.webp",
+        "src": "../../assets/products/19-2.webp",
         "alt": "Back of the mottled cushion"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 17
   },
   {
     "slug": "cushion-20",
@@ -470,16 +470,16 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "20-1.webp",
+        "src": "../../assets/products/20-1.webp",
         "alt": "Long cream cushion fading to fawn at the ends"
       },
       {
-        "file": "20-2.webp",
+        "src": "../../assets/products/20-2.webp",
         "alt": "Back of the long cream and fawn cushion"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 18
   },
   {
     "slug": "cushion-21",
@@ -490,16 +490,16 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "21-1.webp",
+        "src": "../../assets/products/21-1.webp",
         "alt": "Dark brown cushion with narrow cream stripes"
       },
       {
-        "file": "21-2.webp",
+        "src": "../../assets/products/21-2.webp",
         "alt": "Plain brown back of the striped cushion"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 19
   },
   {
     "slug": "cushion-22",
@@ -510,34 +510,34 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "22-1.webp",
+        "src": "../../assets/products/22-1.webp",
         "alt": "Very long dark brown bolster"
       },
       {
-        "file": "22-2.webp",
+        "src": "../../assets/products/22-2.webp",
         "alt": "One end of the long bolster"
       },
       {
-        "file": "22-3.webp",
+        "src": "../../assets/products/22-3.webp",
         "alt": "Middle of the long bolster"
       },
       {
-        "file": "22-4.webp",
+        "src": "../../assets/products/22-4.webp",
         "alt": "Other end of the long bolster"
       }
     ],
     "shoot": [
       {
-        "file": "7021.webp",
+        "src": "../../assets/photos/7021.webp",
         "alt": "Long dark bolster across the head of a bed"
       },
       {
-        "file": "7619.webp",
+        "src": "../../assets/photos/7619.webp",
         "alt": "Two people carrying the long bolster along a clifftop"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 20
   },
   {
     "slug": "cushion-23",
@@ -548,16 +548,16 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "23-1.webp",
+        "src": "../../assets/products/23-1.webp",
         "alt": "Dark brown bolster with white ends"
       },
       {
-        "file": "23-2.webp",
+        "src": "../../assets/products/23-2.webp",
         "alt": "Dark brown bolster showing one white end"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 21
   },
   {
     "slug": "cushion-24",
@@ -568,16 +568,16 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "24-1.webp",
+        "src": "../../assets/products/24-1.webp",
         "alt": "Cream cushion with a dark brown border on two sides"
       },
       {
-        "file": "24-2.webp",
+        "src": "../../assets/products/24-2.webp",
         "alt": "Back of the cream and brown cushion"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 22
   },
   {
     "slug": "cushion-25",
@@ -588,16 +588,16 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "25-1.webp",
+        "src": "../../assets/products/25-1.webp",
         "alt": "Cream cushion with tufts of black wool in three corners"
       },
       {
-        "file": "25-2.webp",
+        "src": "../../assets/products/25-2.webp",
         "alt": "Back of the cream cushion, with one black band"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 23
   },
   {
     "slug": "cushion-26",
@@ -608,20 +608,20 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "26-1.webp",
+        "src": "../../assets/products/26-1.webp",
         "alt": "Shaggy dark brown cushion with long tufts at the corners"
       },
       {
-        "file": "26-2.webp",
+        "src": "../../assets/products/26-2.webp",
         "alt": "Dark brown cushion seen from the side"
       },
       {
-        "file": "26-3.webp",
+        "src": "../../assets/products/26-3.webp",
         "alt": "Cream back of the dark brown cushion"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 24
   },
   {
     "slug": "cushion-27",
@@ -632,16 +632,16 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "27-1.webp",
+        "src": "../../assets/products/27-1.webp",
         "alt": "Long cushion in four blocks of cream and dark brown"
       },
       {
-        "file": "27-2.webp",
+        "src": "../../assets/products/27-2.webp",
         "alt": "Back of the four-block cushion"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 25
   },
   {
     "slug": "cushion-28",
@@ -652,16 +652,16 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "28-1.webp",
+        "src": "../../assets/products/28-1.webp",
         "alt": "Long shaggy cream cushion"
       },
       {
-        "file": "28-2.webp",
+        "src": "../../assets/products/28-2.webp",
         "alt": "Back of the long cream cushion"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 26
   },
   {
     "slug": "cushion-29",
@@ -672,15 +672,15 @@
     "size": "To confirm",
     "images": [
       {
-        "file": "29-1.webp",
+        "src": "../../assets/products/29-1.webp",
         "alt": "Cream cushion with two dark brown tufts"
       },
       {
-        "file": "29-2.webp",
+        "src": "../../assets/products/29-2.webp",
         "alt": "Back of the cream cushion, with two dark brown tufts"
       }
     ],
-    "status": "available",
-    "placeholder": true
+    "sold": false,
+    "order": 27
   }
 ]

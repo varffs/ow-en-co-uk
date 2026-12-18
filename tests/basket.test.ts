@@ -10,9 +10,9 @@ import {
 } from '../src/lib/basket';
 
 const cat: BasketProduct[] = [
-  { slug: 'a', price: 40000, status: 'available' },
-  { slug: 'b', price: 45000, status: 'available' },
-  { slug: 'c', price: 42000, status: 'sold' },
+  { slug: 'a', price: 40000, sold: false },
+  { slug: 'b', price: 45000, sold: false },
+  { slug: 'c', price: 42000, sold: true },
 ];
 
 describe('parseBasket', () => {

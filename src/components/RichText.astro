@@ -1,0 +1,25 @@
+---
+import type { Block } from '../lib/content';
+
+// Inline HTML here has already been limited to links and emphasis (see src/loaders/wp-map.ts).
+interface Props {
+  blocks: Block[];
+}
+const { blocks } = Astro.props;
+---
+
+{
+  blocks.map((b) =>
+    b.type === 'paragraph' ? (
+      <p set:html={b.html} />
+    ) : b.type === 'heading' ? (
+      <h2>{b.text}</h2>
+    ) : (
+      <ul>
+        {b.items.map((item) => (
+          <li set:html={item} />
+        ))}
+      </ul>
+    ),
+  )
+}

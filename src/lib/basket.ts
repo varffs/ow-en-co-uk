@@ -1,11 +1,10 @@
-import type { Product } from './products';
-
-export type BasketProduct = Pick<Product, 'slug' | 'price' | 'status'>;
+/** What the browser needs to know about each cushion to run the basket. */
+export type BasketProduct = { slug: string; price: number; sold: boolean };
 
 const KEY = 'owen-basket';
 
 const canBuy = (slug: unknown, catalogue: BasketProduct[]) =>
-  catalogue.some((p) => p.slug === slug && p.status === 'available');
+  catalogue.some((p) => p.slug === slug && !p.sold);
 
 /** Reads a saved basket, dropping anything that can no longer be bought. */
 export function parseBasket(raw: string | null, catalogue: BasketProduct[]): string[] {

@@ -1,0 +1,83 @@
+[
+  {
+    "id": "story",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "html": "Ow. En. is a tiny brand which works out of Dorset, making everything in house. Part of our ethos is working in a seriality of material, our winters are for comfort, wrapping up and bedding down. With the warmer season comes items to enhance being outside, think eating alfresco and dozing under trees."
+      },
+      {
+        "type": "paragraph",
+        "html": "We are starting off small and will stay that way, with zero desire to scale the practice. Keeping runs small enhances creativity in practice, allowing considered, careful, production to follow."
+      },
+      {
+        "type": "paragraph",
+        "html": "Our small size ensures that we can abide by the ethics of Ow.En throughout the process. Our hides come as a by-product of the meat industry, the fabric we use is deadstock."
+      },
+      {
+        "type": "paragraph",
+        "html": "Each sheepskin is unique, this by default makes every cushion one of a kind with their designs being led by the differences in each hide. Among the breeds we work with are Herdwick, Gotlands and Jacobs, each filled with wool noils from a local mill, our cushions are entirely sheep bar the thread."
+      }
+    ],
+    "photos": [
+      {
+        "src": "../../assets/photos/washing-line.webp",
+        "alt": "A patched sheepskin pegged on a washing line between white sheets"
+      },
+      {
+        "src": "../../assets/photos/doorway.webp",
+        "alt": "Sheepskin cushions piled in a cottage doorway above a log store"
+      },
+      {
+        "src": "../../assets/photos/6750.webp",
+        "alt": "Two people resting on cushions in long grass under a cloudy sky"
+      },
+      {
+        "src": "../../assets/photos/6842.webp",
+        "alt": "Two hands pressed into thick cream sheepskin"
+      }
+    ]
+  },
+  {
+    "id": "contact",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "html": "Contact details to come"
+      }
+    ],
+    "photos": [
+      {
+        "src": "../../assets/photos/6911.webp",
+        "alt": "Sheepskin cushions on an unmade bed under a window, between bookshelves"
+      }
+    ]
+  },
+  {
+    "id": "shop",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "html": "Each sheepskin is unique, this by default makes every cushion one of a kind with their designs being led by the differences in each hide. Among the breeds we work with are Herdwick, Gotlands and Jacobs, each filled with wool noils from a local mill, our cushions are entirely sheep bar the thread."
+      }
+    ]
+  },
+  {
+    "id": "terms",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "html": "To come"
+      }
+    ]
+  },
+  {
+    "id": "privacy",
+    "blocks": [
+      {
+        "type": "paragraph",
+        "html": "To come"
+      }
+    ]
+  }
+]

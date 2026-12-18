@@ -5,7 +5,7 @@ import { ClientRouter } from 'astro:transitions';
 import BasketLink from '../components/BasketLink.astro';
 import Footer from '../components/Footer.astro';
 import Nav from '../components/Nav.astro';
-import { products } from '../lib/products';
+import { getProducts } from '../lib/content';
 import { themeForPath } from '../lib/theme';
 
 interface Props {
@@ -20,7 +20,7 @@ const {
   description = 'Ow. En. is a tiny brand working out of Dorset, making sheepskin cushions in house.',
   footer = true,
 } = Astro.props;
-const catalogue = products.map(({ slug, price, status }) => ({ slug, price, status }));
+const catalogue = (await getProducts()).map(({ slug, price, sold }) => ({ slug, price, sold }));
 ---
 
 <!doctype html>

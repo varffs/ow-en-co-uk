@@ -1,15 +1,18 @@
 ---
-import bedroom from '../assets/photos/6911.webp';
 import PhotoRow from '../components/PhotoRow.astro';
+import RichText from '../components/RichText.astro';
 import SignOff from '../components/SignOff.astro';
 import Base from '../layouts/Base.astro';
+import { getPage } from '../lib/content';
+
+const { blocks, photos } = await getPage('contact');
 ---
 
 <Base title="Contact, Ow. En.">
   <h1 class="visually-hidden">Contact</h1>
   <div class="column">
-    <p>Contact details to come</p>
-    <PhotoRow photos={[{ src: bedroom, alt: 'Sheepskin cushions on an unmade bed under a window, between bookshelves' }]} eager />
+    <RichText blocks={blocks} />
+    <PhotoRow photos={photos} eager />
     <SignOff />
   </div>
 </Base>

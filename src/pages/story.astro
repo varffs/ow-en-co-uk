@@ -1,45 +1,24 @@
 ---
-import hands from '../assets/photos/6842.webp';
-import picnic from '../assets/photos/6750.webp';
-import doorway from '../assets/photos/doorway.webp';
-import washingLine from '../assets/photos/washing-line.webp';
 import PhotoRow from '../components/PhotoRow.astro';
+import RichText from '../components/RichText.astro';
 import SignOff from '../components/SignOff.astro';
 import Base from '../layouts/Base.astro';
+import { getPage } from '../lib/content';
+import { placePhotos } from '../lib/story';
 
-const home = [
-  { src: washingLine, alt: 'A patched sheepskin pegged on a washing line between white sheets' },
-  { src: doorway, alt: 'Sheepskin cushions piled in a cottage doorway above a log store' },
-];
-const outside = [
-  { src: picnic, alt: 'Two people resting on cushions in long grass under a cloudy sky' },
-  { src: hands, alt: 'Two hands pressed into thick cream sheepskin' },
-];
+const { blocks, photos } = await getPage('story');
+const parts = placePhotos(blocks, photos);
+const firstRow = parts.findIndex((p) => p.kind === 'photos');
 ---
 
 <Base title="Story, Ow. En.">
   <h1 class="visually-hidden">Story</h1>
   <div class="column">
-    <p>
-      Ow. En. is a tiny brand which works out of Dorset, making everything in house. Part of our ethos is working in a
-      seriality of material, our winters are for comfort, wrapping up and bedding down. With the warmer season comes
-      items to enhance being outside, think eating alfresco and dozing under trees.
-    </p>
-    <PhotoRow photos={home} eager />
-    <p>
-      We are starting off small and will stay that way, with zero desire to scale the practice. Keeping runs small
-      enhances creativity in practice, allowing considered, careful, production to follow.
-    </p>
-    <p>
-      Our small size ensures that we can abide by the ethics of Ow.En throughout the process. Our hides come as a
-      by-product of the meat industry, the fabric we use is deadstock.
-    </p>
-    <PhotoRow photos={outside} />
-    <p>
-      Each sheepskin is unique, this by default makes every cushion one of a kind with their designs being led by the
-      differences in each hide. Among the breeds we work with are Herdwick, Gotlands and Jacobs, each filled with wool
-      noils from a local mill, our cushions are entirely sheep bar the thread.
-    </p>
+    {
+      parts.map((part, i) =>
+        part.kind === 'text' ? <RichText blocks={[part.block]} /> : <PhotoRow photos={part.photos} eager={i === firstRow} />,
+      )
+    }
     <SignOff />
   </div>
 </Base>

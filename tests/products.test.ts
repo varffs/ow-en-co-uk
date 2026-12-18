@@ -1,44 +1,81 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { z } from 'astro/zod';
 import { describe, expect, test } from 'vitest';
-import { productImage, products, validateProducts } from '../src/lib/products';
+import { pageSchema, productSchema, slidesSchema } from '../src/lib/schemas';
 
-describe('cushion data', () => {
-  test('every photo listed exists and is described', () => {
-    expect(products.length).toBeGreaterThan(0);
-    for (const p of products) {
-      for (const i of p.images) {
-        expect(existsSync(`src/assets/products/${i.file}`), i.file).toBe(true);
-        expect(i.alt.length, i.file).toBeGreaterThan(0);
-      }
-      for (const i of p.shoot ?? []) {
-        expect(existsSync(`src/assets/photos/${i.file}`), i.file).toBe(true);
-      }
-    }
+// In the real collections `src` is an image(); here a path is enough.
+const products = productSchema(z.string());
+const pages = pageSchema(z.string());
+const slides = slidesSchema(z.string());
+
+const read = (name: string) => JSON.parse(readFileSync(`src/content/local/${name}.json`, 'utf8'));
+const local = { products: read('products'), pages: read('pages'), slides: read('slides') };
+const exists = (src: string) => existsSync(resolve(dirname('src/content/local/x.json'), src));
+
+describe('local content', () => {
+  test('is valid', () => {
+    for (const p of local.products) products.parse(p);
+    for (const p of local.pages) pages.parse(p);
+    for (const s of local.slides) slides.parse(s);
+  });
+  test('every photo it names exists', () => {
+    const photos = [
+      ...local.products.flatMap((p: any) => [...p.images, ...(p.shoot ?? [])]),
+      ...local.pages.flatMap((p: any) => p.photos ?? []),
+      ...local.slides.flatMap((s: any) => s.photos),
+    ];
+    expect(photos.length).toBeGreaterThan(50);
+    for (const { src } of photos) expect(exists(src), src).toBe(true);
+  });
+  test('slugs are unique', () => {
+    const slugs = local.products.map((p: any) => p.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
   });
 });
 
-describe('validateProducts', () => {
-  const good = () => ({ ...structuredClone(products[0]!), slug: 'first' });
-
-  test('names the cushion and field when a price is not whole pence', () => {
-    expect(() => validateProducts([{ ...good(), price: 400.5 }])).toThrow(/first.*price/);
+describe('product schema', () => {
+  const good = () => structuredClone(local.products[0]);
+  test('price must be whole pence', () => {
+    expect(() => products.parse({ ...good(), price: 400.5 })).toThrow();
   });
-  test('rejects duplicate slugs', () => {
-    expect(() => validateProducts([good(), good()])).toThrow(/first.*duplicate/);
+  test('slug is lower case letters, numbers and dashes', () => {
+    expect(() => products.parse({ ...good(), slug: 'Cushion 1' })).toThrow();
   });
-  test('rejects an unknown status', () => {
-    expect(() => validateProducts([{ ...good(), status: 'gone' }])).toThrow(/first.*status/);
+  test('needs at least one photo', () => {
+    expect(() => products.parse({ ...good(), images: [] })).toThrow();
   });
-  test('rejects a cushion with no photos', () => {
-    expect(() => validateProducts([{ ...good(), images: [] }])).toThrow(/first.*images/);
+  test('every photo needs a description', () => {
+    expect(() => products.parse({ ...good(), shoot: [{ src: 'x.webp', alt: ' ' }] })).toThrow();
   });
-  test('shoot photos are optional, but must be described', () => {
+  test('shoot photos are optional', () => {
     const { shoot: _, ...without } = good();
-    expect(() => validateProducts([without])).not.toThrow();
-    expect(() => validateProducts([{ ...good(), shoot: [{ file: '1.webp', alt: '' }] }])).toThrow(/first.*shoot/);
+    expect(products.parse(without).shoot).toEqual([]);
+  });
+  test('sold is yes or no', () => {
+    expect(() => products.parse({ ...good(), sold: 'sold' })).toThrow();
   });
 });
 
-test('productImage names a missing file', () => {
-  expect(() => productImage('nope.webp')).toThrow(/nope\.webp/);
+describe('page schema', () => {
+  const story = () => structuredClone(local.pages.find((p: any) => p.id === 'story'));
+  test('story needs exactly four photos', () => {
+    expect(() => pages.parse({ ...story(), photos: story().photos.slice(0, 3) })).toThrow(/four|4/);
+  });
+  test('contact needs exactly one photo', () => {
+    const contact = local.pages.find((p: any) => p.id === 'contact');
+    expect(() => pages.parse({ ...contact, photos: [] })).toThrow(/one|1/);
+  });
+  test('there is a shop page, text only', () => {
+    const shop = local.pages.find((p: any) => p.id === 'shop');
+    expect(shop?.blocks.length).toBeGreaterThan(0);
+    expect(() => pages.parse({ ...shop, photos: story().photos.slice(0, 1) })).toThrow();
+  });
+  test('terms have no photos', () => {
+    const terms = local.pages.find((p: any) => p.id === 'terms');
+    expect(() => pages.parse({ ...terms, photos: story().photos.slice(0, 1) })).toThrow();
+  });
+  test('text is paragraphs, headings and lists only', () => {
+    expect(() => pages.parse({ ...story(), blocks: [{ type: 'table', html: 'x' }] })).toThrow();
+  });
 });
