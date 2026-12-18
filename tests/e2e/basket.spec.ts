@@ -161,3 +161,17 @@ for (const width of [393, 1512]) {
     expect(drawing.height).toBeGreaterThanOrEqual(size * 0.8);
   });
 }
+
+for (const width of [393, 834, 1512]) {
+  test(`basket is the same size on every page at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await add(page, A.slug);
+    const sizes = new Set<string>();
+    for (const path of ['', 'story/', 'items/', `items/${A.slug}/`, 'contact/', 'basket/', 'terms/']) {
+      await page.goto(path);
+      const { width: w, height: h } = (await icon(page).locator('svg').boundingBox())!;
+      sizes.add(`${w}x${h}`);
+    }
+    expect([...sizes]).toHaveLength(1);
+  });
+}
