@@ -36,6 +36,25 @@ export async function body(request: Request): Promise<Record<string, unknown> | 
 }
 
 /**
+ * Checks the per-basket limit and, when `starting` (the request may take cushions this basket doesn't
+ * hold), the per-address one. In browser tests each test counts as its own address.
+ */
+export async function withinLimits(
+  limits: { HOLD_LIMIT: RateLimit; ADD_LIMIT: RateLimit },
+  request: Request,
+  basket: string,
+  scope: string,
+  starting: boolean,
+): Promise<boolean> {
+  if (!(await limits.HOLD_LIMIT.limit({ key: basket })).success) return false;
+  if (!starting) return true;
+  const address = scope || addressKey(request.headers.get('cf-connecting-ip') || 'unknown');
+  return (await limits.ADD_LIMIT.limit({ key: address })).success;
+}
+
+export const BASKET = /^[A-Za-z0-9_-]{16,64}$/;
+
+/**
  * What to count rate limits against: an IPv4 address, or an IPv6 address's /64 network, since one
  * IPv6 connection usually has a whole /64 of addresses to choose from.
  */

@@ -1,14 +1,13 @@
 import type { APIRoute } from 'astro';
 import { onSale } from '../../server/catalogue';
 import { env } from '../../server/env';
-import { addressKey, body, json, scoped, testOverrides } from '../../server/request';
+import { BASKET, body, json, scoped, testOverrides, withinLimits } from '../../server/request';
 import { heldBy, hold, release } from '../../server/stock';
 
 export const prerender = false;
 
 /** Most cushions one basket can hold, so nobody can hold the whole shop. */
 export const MAX_HELD = 6;
-const BASKET = /^[A-Za-z0-9_-]{16,64}$/;
 const ACTIONS = ['add', 'renew', 'remove'] as const;
 
 /**
@@ -30,9 +29,6 @@ export const POST: APIRoute = async ({ request }) => {
   )
     return json({ error: 'bad request' }, 400);
 
-  const { success } = await env.HOLD_LIMIT.limit({ key: basket });
-  if (!success) return json({ error: 'too many requests' }, 429);
-
   const { now, scope } = testOverrides(request);
   const keys = scoped(scope);
   const known = await onSale();
@@ -40,18 +36,15 @@ export const POST: APIRoute = async ({ request }) => {
   const unknown = wanted.filter((s) => !known.has(s));
   const valid = wanted.filter((s) => known.has(s));
 
+  const already = action === 'remove' ? [] : (await heldBy(env.DB, basket, now)).filter(keys.mine).map(keys.slug);
+  // Basket ids are made up by the browser, so anything that would start a new hold (add, or a renew
+  // after a hold ran out) is also limited per network address: counted by Cloudflare, not stored.
+  const starting = action !== 'remove' && valid.some((s) => !already.includes(s));
+  if (!(await withinLimits(env, request, basket, scope, starting))) return json({ error: 'too many requests' }, 429);
+
   if (action === 'remove') {
     for (const slug of valid) await release(env.DB, basket, keys.key(slug));
     return json({ held: [], lost: [] });
-  }
-
-  const already = (await heldBy(env.DB, basket, now)).filter(keys.mine).map(keys.slug);
-  // Basket ids are made up by the browser, so anything that would start a new hold (add, or a renew
-  // after a hold ran out) is also limited per network address: counted by Cloudflare, not stored.
-  // In browser tests each test counts as its own address.
-  if (valid.some((s) => !already.includes(s))) {
-    const address = scope || addressKey(request.headers.get('cf-connecting-ip') || 'unknown');
-    if (!(await env.ADD_LIMIT.limit({ key: address })).success) return json({ error: 'too many requests' }, 429);
   }
 
   // Room left under the limit, counting what this basket already has but did not ask about.

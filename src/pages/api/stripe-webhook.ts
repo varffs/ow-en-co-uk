@@ -15,11 +15,16 @@ export const POST: APIRoute = async ({ request }) => {
   } catch {
     return new Response('bad signature', { status: 400 });
   }
-  await handleEvent(event, {
-    db: env.DB,
-    // Filled in with WordPress and the rebuild signal in Task 8.
-    markSold: async () => {},
-    rebuild: async () => {},
-  });
+  try {
+    await handleEvent(event, {
+      db: env.DB,
+      // Filled in with WordPress and the rebuild signal in Task 8.
+      markSold: async () => {},
+      rebuild: async () => {},
+    });
+  } catch (error) {
+    console.error('Stripe event not handled, Stripe will retry:', error);
+    return new Response('not handled', { status: 500 });
+  }
   return new Response('ok');
 };

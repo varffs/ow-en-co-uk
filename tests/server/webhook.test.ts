@@ -69,6 +69,14 @@ describe('handling', () => {
     expect(sold).toHaveLength(1);
     expect(rebuilds).toHaveLength(1);
   });
+  test('a failure while handling lets Stripe retry the event', async () => {
+    const e = await signed(event('evt_1', 'checkout.session.completed', { payment_status: 'paid' }));
+    await db.prepare('ALTER TABLE stock RENAME TO stock_away').run();
+    await expect(handleEvent(e, deps())).rejects.toThrow();
+    await db.prepare('ALTER TABLE stock_away RENAME TO stock').run();
+    await handleEvent(e, deps());
+    expect(await state('c1')).toBe('sold');
+  });
   test('WordPress failing does not undo the sale', async () => {
     const failing = async () => {
       throw new Error('WordPress is down');

@@ -198,6 +198,11 @@ export async function relist(db: D1Database, unsold: string[]): Promise<string[]
   return results.map((r) => r.slug);
 }
 
+/** Forgets a Stripe event id, so Stripe's retry is handled again after a failure. */
+export async function unsee(db: D1Database, eventId: string) {
+  await db.prepare('DELETE FROM seen_events WHERE id = ?').bind(eventId).run();
+}
+
 /** Records a Stripe event id; true if it had been seen before. */
 export async function seen(db: D1Database, eventId: string): Promise<boolean> {
   const { meta } = await db.prepare('INSERT OR IGNORE INTO seen_events (id) VALUES (?)').bind(eventId).run();

@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { expire, seen, sell } from './stock';
+import { expire, seen, sell, unsee } from './stock';
 
 /** Checks Stripe's signature and reads the event (Workers need the async, Web Crypto variant). */
 export function verifyEvent(stripe: Stripe, payload: string, signature: string, secret: string): Promise<Stripe.Event> {
@@ -20,6 +20,16 @@ type Deps = {
  */
 export async function handleEvent(event: Stripe.Event, deps: Deps): Promise<void> {
   if (await seen(deps.db, event.id)) return;
+  try {
+    await handle(event, deps);
+  } catch (error) {
+    // Not handled after all: forget it, so Stripe's retry (after our error response) is handled again.
+    await unsee(deps.db, event.id);
+    throw error;
+  }
+}
+
+async function handle(event: Stripe.Event, deps: Deps) {
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
     if (session.payment_status !== 'paid') {

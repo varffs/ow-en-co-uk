@@ -2,12 +2,10 @@ import type { APIRoute } from 'astro';
 import { forCheckout } from '../../../server/catalogue';
 import { startCheckout } from '../../../server/checkout';
 import { checkoutConfig, env } from '../../../server/env';
-import { body, json, scoped, testOverrides } from '../../../server/request';
+import { BASKET, body, json, scoped, testOverrides, withinLimits } from '../../../server/request';
 import { stripe } from '../../../server/stripe';
 
 export const prerender = false;
-
-const BASKET = /^[A-Za-z0-9_-]{16,64}$/;
 
 /** POST { basket, slugs } -> 200 { url } (Stripe's page) | 409 { lost } | 502 (Stripe unreachable). */
 export const POST: APIRoute = async ({ request }) => {
@@ -17,10 +15,9 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: 'bad request' }, 400);
   if (!slugs.every((s) => typeof s === 'string')) return json({ error: 'bad request' }, 400);
 
-  const { success } = await env.HOLD_LIMIT.limit({ key: basket });
-  if (!success) return json({ error: 'too many requests' }, 429);
-
   const { now, scope } = testOverrides(request);
+  // A checkout can take cushions this basket doesn't hold, so it counts like a new hold.
+  if (!(await withinLimits(env, request, basket, scope, true))) return json({ error: 'too many requests' }, 429);
   const config = checkoutConfig();
   const result = await startCheckout({
     db: env.DB,

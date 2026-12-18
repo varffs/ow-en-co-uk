@@ -104,3 +104,18 @@ test('renewing counts toward the address limit when it takes new cushions', asyn
   }
   expect(statuses[10]).toBe(429);
 });
+
+test('checkout and cancel check their input and count toward the address limit', async ({ request }) => {
+  const headers = scope(test.info().testId);
+  const bad = await request.post('api/checkout/cancel/', { data: { basket: 'x', session: 'cs_test_1' }, headers });
+  expect(bad.status()).toBe(400);
+  const statuses: number[] = [];
+  for (let i = 0; i < 11; i++) {
+    const response = await request.post('api/checkout/', {
+      data: { basket: `made-up-basket-${String(i).padStart(4, '0')}`, slugs: [A.slug] },
+      headers,
+    });
+    statuses.push(response.status());
+  }
+  expect(statuses[10]).toBe(429);
+});
