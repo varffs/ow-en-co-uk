@@ -32,7 +32,7 @@ export default defineConfig({
       WP_URL: bindings.text(process.env.WP_URL || ''),
       WP_SOLD_USER: bindings.secret(),
       WP_SOLD_PASSWORD: bindings.secret(),
-      /** Starting a rebuild: this repository, and a token allowed only to do that. */
+      /** Starting a rebuild: this repository, and a token with only Actions: Read and write. */
       GITHUB_REPO: bindings.text(process.env.GITHUB_REPOSITORY || 'varffs/ow-en-co-uk'),
       GITHUB_TOKEN: bindings.secret(),
       /** Shared with the deploy workflow, which calls /api/sync/ after each deploy. */

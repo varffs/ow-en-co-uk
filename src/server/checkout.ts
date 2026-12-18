@@ -59,7 +59,9 @@ type Deps = {
  * Reserves the basket's cushions and opens a Stripe checkout for them. Returns Stripe's page, or the
  * cushions that can't be bought, or an error if Stripe can't be reached (the cushions stay held).
  */
-export async function startCheckout(deps: Deps): Promise<{ url: string } | { lost: string[] } | { error: 'stripe' }> {
+export async function startCheckout(
+  deps: Deps,
+): Promise<{ url: string } | { lost: string[] } | { error: 'stripe' | 'busy' }> {
   const { db, stripe, catalogue, config, basket, now, key } = deps;
   const slugs = [...new Set(deps.slugs)];
   const unknown = slugs.filter((s) => !catalogue.has(s));
@@ -76,11 +78,14 @@ export async function startCheckout(deps: Deps): Promise<{ url: string } | { los
     // one that has already been paid is left alone.
     const open = await openSessions(db, basket, keys, now);
     if (!open.length) return { lost: reserved.lost.map(toSlug) };
+    // One still being set up (another tab, say) has no Stripe session yet: ask the visitor to try again.
+    if (open.some((s) => !s.startsWith('cs_'))) return { error: 'busy' };
     for (const session of open) {
       try {
         await stripe.checkout.sessions.expire(session);
       } catch {
-        if ((await stripe.checkout.sessions.retrieve(session)).status !== 'expired') continue;
+        const status = await stripe.checkout.sessions.retrieve(session).then((s) => s.status, () => null);
+        if (status !== 'expired') continue;
       }
       await expire(db, session);
     }

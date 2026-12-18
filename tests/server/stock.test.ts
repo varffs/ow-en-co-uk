@@ -156,9 +156,17 @@ describe('WordPress', () => {
     expect((await pendingWordPress(db)).sort()).toEqual(['told', 'untold']);
     await markTold(db, ['told']);
     expect(await pendingWordPress(db)).toEqual(['untold']);
-    expect(await relist(db, ['told', 'untold'])).toEqual(['told']);
+    expect(await relist(db, ['told', 'untold'], Date.now() + 3_600_000)).toEqual(['told']);
     expect(await state('told')).toBeNull();
     expect((await state('untold'))?.state).toBe('sold');
+  });
+  test('relist ignores sales WordPress was told about after its list was read', async () => {
+    await reserve(db, A, ['early', 'late'], 'sess_1', T + 1000, T);
+    await sell(db, 'sess_1');
+    await markTold(db, ['early'], T + 1_000);
+    await markTold(db, ['late'], T + 10 * 60_000);
+    // WordPress's unsold list was read at T + 5 minutes: it can't have known about the late one yet.
+    expect(await relist(db, ['early', 'late'], T + 5 * 60_000)).toEqual(['early']);
   });
   test('seen remembers event ids', async () => {
     expect(await seen(db, 'evt_1')).toBe(false);

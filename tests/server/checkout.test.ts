@@ -95,6 +95,17 @@ describe('starting a checkout', () => {
     expect(await start('basket-a-0000000000', ['c1'], T + 60_000)).toEqual({ url: 'https://checkout.stripe.test/2' });
     expect(calls).toEqual(['create c1', 'expire cs_test_1', 'create c1']);
   });
+  test('a checkout still starting in another tab gives a try-again, not a crash', async () => {
+    await reserve(db, 'basket-a-0000000000', ['c1'], 'pending_other', T + 1000, T);
+    stripe.checkout.sessions.expire = async () => {
+      throw new Error('No such checkout session');
+    };
+    stripe.checkout.sessions.retrieve = async () => {
+      throw new Error('No such checkout session');
+    };
+    expect(await start('basket-a-0000000000', ['c1'], T + 10)).toEqual({ error: 'busy' });
+    expect(calls).toEqual([]);
+  });
   test('an earlier checkout that was paid is not undone', async () => {
     await start('basket-a-0000000000', ['c1']);
     stripe.checkout.sessions.expire = async () => {

@@ -62,16 +62,19 @@ describe('the retry every 15 minutes', () => {
 });
 
 describe('relisting after a rebuild', () => {
-  const request = (secret: string | null, unsold: unknown) =>
+  const request = (secret: string | null, unsold: unknown, readAt: unknown = Date.now() + 3_600_000) =>
     new Request('https://shop.test/api/sync/', {
       method: 'POST',
       headers: secret ? { Authorization: `Bearer ${secret}` } : {},
-      body: JSON.stringify({ unsold }),
+      body: JSON.stringify({ unsold, readAt }),
     });
   test('sync needs the secret', async () => {
     expect((await handleSync(db, 's3cret-s3cret-s3cret', request(null, ['c1']))).status).toBe(401);
     expect((await handleSync(db, 's3cret-s3cret-s3cret', request('wrong', ['c1']))).status).toBe(401);
     expect((await handleSync(db, '', request('', ['c1']))).status).toBe(401);
+  });
+  test('sync needs the time WordPress was read', async () => {
+    expect((await handleSync(db, 's3cret-s3cret-s3cret', request('s3cret-s3cret-s3cret', ['c1'], null))).status).toBe(400);
   });
   test('sync leaves sales WordPress has not heard about', async () => {
     await db.prepare("UPDATE stock SET wp_told = 1 WHERE slug = 'c1'").run();
@@ -80,10 +83,10 @@ describe('relisting after a rebuild', () => {
   });
 });
 
-test('a rebuild is a repository_dispatch to GitHub', async () => {
+test('a rebuild starts the deploy workflow on main (needs only an Actions permission)', async () => {
   const { calls, fetcher } = recorder(() => new Response(null, { status: 204 }));
   await requestRebuild({ GITHUB_TOKEN: 'ghp_x', GITHUB_REPO: 'owner/repo' }, 'sale', fetcher);
-  expect(calls[0]!.url).toBe('https://api.github.com/repos/owner/repo/dispatches');
-  expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ event_type: 'rebuild', client_payload: { reason: 'sale' } });
+  expect(calls[0]!.url).toBe('https://api.github.com/repos/owner/repo/actions/workflows/deploy-cloudflare.yml/dispatches');
+  expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ ref: 'main', inputs: { reason: 'sale' } });
   expect(new Headers(calls[0]!.init.headers).get('authorization')).toBe('Bearer ghp_x');
 });

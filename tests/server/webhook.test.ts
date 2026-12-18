@@ -1,7 +1,7 @@
 import Stripe from 'stripe';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { handleEvent, verifyEvent } from '../../src/server/webhook';
-import { reserve } from '../../src/server/stock';
+import { hold, reserve } from '../../src/server/stock';
 import { freshDb } from './d1';
 
 const SECRET = 'whsec_test_secret';
@@ -76,6 +76,17 @@ describe('handling', () => {
     await db.prepare('ALTER TABLE stock_away RENAME TO stock').run();
     await handleEvent(e, deps());
     expect(await state('c1')).toBe('sold');
+  });
+  test('a late payment after the reservation lapsed is still recorded', async () => {
+    // The reservation ran out and someone else's hold took the cushion before Stripe's (retried) event came.
+    await hold(db, 'basket-b-0000000000', ['c1'], T + 10 * 60_000);
+    await handleEvent(
+      await signed(event('evt_1', 'checkout.session.completed', { payment_status: 'paid', metadata: { basket: 'basket-a-0000000000', slugs: 'c1,c2' } })),
+      deps(),
+    );
+    expect(await state('c1')).toBe('sold');
+    expect(await state('c2')).toBe('sold');
+    expect(sold.map((s) => [...s].sort())).toEqual([['c1', 'c2']]);
   });
   test('WordPress failing does not undo the sale', async () => {
     const failing = async () => {

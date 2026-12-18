@@ -33,8 +33,8 @@ Once, on the client's Cloudflare account (Patrick is a member). The `cf` CLI rep
    - `SYNC_SECRET`: the same string as in GitHub;
    - `WP_SOLD_USER`, `WP_SOLD_PASSWORD`: the WordPress shop user and its application password
      (`wordpress/owen-cms/README.md`);
-   - `GITHUB_TOKEN`: a fine-grained token for this repository with only Contents: Read and write, so the shop can
-     start a rebuild after a sale;
+   - `GITHUB_TOKEN`: a fine-grained token for this repository with only Actions: Read and write, so the shop can
+     start the deploy workflow after a sale (it can't change code);
    - `STRIPE_KEY`, `STRIPE_WEBHOOK_SECRET`: see Stripe below.
 
 ## How content and sales move

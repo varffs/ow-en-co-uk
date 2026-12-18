@@ -24,8 +24,8 @@ The site is built from this WordPress. The build reads it; visitors never do. No
 2. Create the five pages with the addresses above.
 3. Users > Add user: role **Ow. En. shop**. On its profile, add an application password; the shop's Worker
    uses it (Cloudflare secrets `WP_SOLD_USER`, `WP_SOLD_PASSWORD`). This user can mark cushions sold, nothing else.
-4. In GitHub, make a fine-grained token for this repository with only **Contents: Read and write** (needed to
-   start a `repository_dispatch` build). Put it in Settings > Ow. En., with the repository as `owner/name`.
+4. In GitHub, make a fine-grained token for this repository with only **Actions: Read and write**. It can start
+   the deploy workflow but not change any code. Put it in Settings > Ow. En., with the repository as `owner/name`.
 
 After each save the site rebuilds about two minutes later; several saves in a row make one rebuild.
 

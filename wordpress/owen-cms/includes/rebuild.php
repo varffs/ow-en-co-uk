@@ -26,13 +26,14 @@ add_action('owen_rebuild', function () {
     $repo = (string) get_option('owen_github_repo', '');
     $token = (string) get_option('owen_github_token', '');
     if (!$repo || !$token) return;
-    $response = wp_remote_post("https://api.github.com/repos/$repo/dispatches", [
+    // Starts the deploy workflow. The token needs only Actions: Read and write, so it can't change code.
+    $response = wp_remote_post("https://api.github.com/repos/$repo/actions/workflows/deploy-cloudflare.yml/dispatches", [
         'headers' => [
             'Authorization' => "Bearer $token",
             'Accept' => 'application/vnd.github+json',
             'User-Agent' => 'owen-cms',
         ],
-        'body' => wp_json_encode(['event_type' => 'rebuild']),
+        'body' => wp_json_encode(['ref' => 'main', 'inputs' => ['reason' => 'wordpress']]),
         'timeout' => 15,
     ]);
     if (is_wp_error($response) || wp_remote_retrieve_response_code($response) >= 300) {

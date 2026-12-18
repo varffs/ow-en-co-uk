@@ -58,6 +58,6 @@ file_put_contents(wp_upload_dir()['basedir'] . '/owen-test.json', json_encode([
     'shop' => ['user' => 'shop', 'password' => $shopPassword],
     'admin' => ['user' => 'admin', 'password' => $adminPassword],
     'writer' => ['user' => 'writer', 'password' => $writerPassword],
-    'pdf' => $pdf, 'image' => $plain,
+    'pdf' => $pdf, 'image' => $plain, 'noAltImage' => $noAlt,
     'cushions' => [$c1, $c2], 'noAlt' => $noAlt,
 ]));

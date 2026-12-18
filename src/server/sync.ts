@@ -32,19 +32,21 @@ function sameSecret(a: string, b: string): boolean {
 }
 
 /**
- * POST /api/sync/ with `Authorization: Bearer <SYNC_SECRET>` and { unsold }: after each deploy, the cushions
- * WordPress says are not sold. Their sales are cleared, but only those WordPress has already been told
+ * POST /api/sync/ with `Authorization: Bearer <SYNC_SECRET>` and { unsold, readAt }: after each deploy, the
+ * cushions WordPress said were not sold, and when it was asked. Their sales are cleared, but only those WordPress has already been told
  * about, so a rebuild can't undo a sale whose WordPress update is still waiting.
  */
 export async function handleSync(db: D1Database, secret: string, request: Request): Promise<Response> {
   const given = (request.headers.get('authorization') ?? '').replace(/^Bearer /, '');
   if (secret.length < 16 || !sameSecret(given, secret)) return json({ error: 'unauthorised' }, 401);
   let unsold: unknown;
+  let readAt: unknown;
   try {
-    ({ unsold } = (await request.json()) as { unsold?: unknown });
+    ({ unsold, readAt } = (await request.json()) as { unsold?: unknown; readAt?: unknown });
   } catch {
     return json({ error: 'bad request' }, 400);
   }
-  if (!Array.isArray(unsold) || !unsold.every((s) => typeof s === 'string')) return json({ error: 'bad request' }, 400);
-  return json({ cleared: await relist(db, unsold) });
+  if (!Array.isArray(unsold) || !unsold.every((s) => typeof s === 'string') || typeof readAt !== 'number')
+    return json({ error: 'bad request' }, 400);
+  return json({ cleared: await relist(db, unsold, readAt) });
 }

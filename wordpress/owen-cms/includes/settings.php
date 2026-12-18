@@ -20,7 +20,7 @@ function owen_settings_page(): void {
     owen_photo_field('owen_slides', (array) get_option('owen_slides', []), 'Home slideshow, in order');
     echo '<h2>Rebuilding the site</h2>';
     printf('<p><label>GitHub repository<br><input type="text" name="owen_github_repo" value="%s" placeholder="owner/name"></label></p>', esc_attr((string) get_option('owen_github_repo', '')));
-    printf('<p><label>GitHub token (only allowed to start builds)<br><input type="password" name="owen_github_token" value="" placeholder="%s" autocomplete="off"></label></p>', get_option('owen_github_token') ? 'Saved; leave empty to keep' : '');
+    printf('<p><label>GitHub token (fine-grained, this repository only, Actions: Read and write)<br><input type="password" name="owen_github_token" value="" placeholder="%s" autocomplete="off"></label></p>', get_option('owen_github_token') ? 'Saved; leave empty to keep' : '');
     submit_button();
     echo '</form></div>';
 }

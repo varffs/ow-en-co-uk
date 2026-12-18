@@ -11,3 +11,6 @@ playwright-report
 .dev.vars
 .secrets
 src/assets/wp/
+.env
+.env.*
+!.env.example

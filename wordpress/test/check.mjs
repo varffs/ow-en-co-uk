@@ -123,8 +123,8 @@ try {
     await api('/owen-test/v1/run-rebuild', { method: 'POST' });
     const { requests } = await (await api('/owen-test/v1/state')).json();
     assert.equal(requests.length, 1);
-    assert.equal(requests[0].url, 'https://api.github.com/repos/example/ow-en/dispatches');
-    assert.deepEqual(JSON.parse(requests[0].body), { event_type: 'rebuild' });
+    assert.equal(requests[0].url, 'https://api.github.com/repos/example/ow-en/actions/workflows/deploy-cloudflare.yml/dispatches');
+    assert.deepEqual(JSON.parse(requests[0].body), { ref: 'main', inputs: { reason: 'wordpress' } });
   });
   await check('photo fields keep only images, and prices stay positive', async () => {
     const response = await api(`/wp/v2/cushion/${test.cushions[1]}`, {
@@ -136,6 +136,24 @@ try {
     const meta = JSON.parse(text).meta;
     assert.deepEqual(meta.owen_shoot, [test.image]);
     assert.equal(meta.owen_price, 0);
+  });
+  await check('a cushion that would break the site stays a draft, saying why', async () => {
+    const fields = { owen_story: 'S', owen_price: 100, owen_breed: 'B', owen_size: 'Z', owen_cutouts: [test.image] };
+    const make = async (meta) => {
+      const response = await api('/wp/v2/cushion', { method: 'POST', user: test.admin, body: JSON.stringify({ title: 'New', status: 'publish', meta }) });
+      const { id } = JSON.parse(await response.text());
+      // Read it back: WordPress's own reply is built from the post as it was before the check ran.
+      return JSON.parse(await (await api(`/wp/v2/cushion/${id}?context=edit`, { user: test.admin })).text());
+    };
+    const ok = await make(fields);
+    assert.equal(ok.status, 'publish', JSON.stringify(ok.owen_problems));
+    for (const [label, meta] of [['no description', { owen_cutouts: [test.noAltImage] }], ['no price', { owen_price: 0 }], ['no photos', { owen_cutouts: [] }]]) {
+      const made = await make({ ...fields, ...meta });
+      assert.equal(made.status, 'draft', `${label}: ${JSON.stringify(made.owen_problems ?? made)}`);
+      assert.ok(made.owen_problems.length, label);
+    }
+    const content = await (await api('/owen/v1/content')).json();
+    assert.equal(content.cushions.filter((c) => c.name === 'New').length, 1);
   });
 } finally {
   if (!process.argv.includes('--serve')) server.kill();

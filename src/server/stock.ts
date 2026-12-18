@@ -150,6 +150,36 @@ export async function sell(db: D1Database, session: string, now = Date.now()): P
   return results.map((r) => r.slug);
 }
 
+/**
+ * A paid session. Its cushions are sold even if the reservation lapsed before Stripe's event arrived (a slow
+ * retry, say) and a basket has since taken them: the payment wins. `taken` lists cushions that had been
+ * held or reserved by someone else; `doubleSold` lists ones already sold to another session, which need a
+ * refund. Returns only newly sold cushions, so a repeated event returns nothing.
+ */
+export async function sellPaid(db: D1Database, session: string, slugs: string[], now = Date.now()) {
+  const sold = await sell(db, session, now);
+  const taken: string[] = [];
+  const doubleSold: string[] = [];
+  for (const slug of [...new Set(slugs)].filter((s) => !sold.includes(s))) {
+    const row = await db.prepare('SELECT * FROM stock WHERE slug = ?').bind(slug).first<Row>();
+    if (row?.state === 'sold') {
+      if (row.session !== session) doubleSold.push(slug);
+      continue;
+    }
+    if (row && (row.until ?? 0) >= now) taken.push(slug);
+    await db
+      .prepare(
+        `INSERT INTO stock (slug, state, basket, session, until, wp_told, updated) VALUES (?1, 'sold', NULL, ?2, NULL, 0, ?3)
+         ON CONFLICT (slug) DO UPDATE SET state = 'sold', session = excluded.session, until = NULL, wp_told = 0, updated = excluded.updated
+         WHERE stock.state != 'sold'`,
+      )
+      .bind(slug, session, now)
+      .run();
+    sold.push(slug);
+  }
+  return { sold, taken, doubleSold };
+}
+
 /** An expired or cancelled session: its cushions are free again. Sales stand. */
 export async function expire(db: D1Database, session: string) {
   await db.prepare("DELETE FROM stock WHERE session = ? AND state = 'reserved'").bind(session).run();
@@ -175,25 +205,31 @@ export async function pendingWordPress(db: D1Database): Promise<string[]> {
   return results.map((r) => r.slug);
 }
 
-export async function markTold(db: D1Database, slugs: string[]) {
+/** Records that WordPress now shows these sales, and when. */
+export async function markTold(db: D1Database, slugs: string[], now = Date.now()) {
   if (!slugs.length) return;
   await db
-    .prepare(`UPDATE stock SET wp_told = 1 WHERE state = 'sold' AND slug IN (${placeholders(slugs.length)})`)
-    .bind(...slugs)
+    .prepare(`UPDATE stock SET wp_told = 1, updated = ?1 WHERE state = 'sold' AND slug IN (${slugs.map((_, i) => `?${i + 2}`).join(', ')})`)
+    .bind(now, ...slugs)
     .run();
 }
 
+/** Allowance for the clocks of the deploy job and the Worker disagreeing. */
+const CLOCK_SLACK_MS = 60_000;
+
 /**
- * Puts cushions back on sale that WordPress now says are not sold. Only sales WordPress has already
- * been told about are cleared, so a rebuild cannot undo a sale whose WordPress update is still pending.
+ * Puts cushions back on sale that WordPress said were not sold when its list was read at `readAt`. Only
+ * sales WordPress had already been told about by then are cleared, so neither a pending WordPress update
+ * nor a sale landing while the list was being read can be undone.
  */
-export async function relist(db: D1Database, unsold: string[]): Promise<string[]> {
+export async function relist(db: D1Database, unsold: string[], readAt: number): Promise<string[]> {
   if (!unsold.length) return [];
   const { results } = await db
     .prepare(
-      `DELETE FROM stock WHERE state = 'sold' AND wp_told = 1 AND slug IN (${placeholders(unsold.length)}) RETURNING slug`,
+      `DELETE FROM stock WHERE state = 'sold' AND wp_told = 1 AND updated < ?1
+       AND slug IN (${unsold.map((_, i) => `?${i + 2}`).join(', ')}) RETURNING slug`,
     )
-    .bind(...unsold)
+    .bind(readAt - CLOCK_SLACK_MS, ...unsold)
     .all<{ slug: string }>();
   return results.map((r) => r.slug);
 }

@@ -19,6 +19,7 @@ require __DIR__ . '/includes/post-types.php';
 require __DIR__ . '/includes/meta.php';
 require __DIR__ . '/includes/photo-field.php';
 require __DIR__ . '/includes/editor.php';
+require __DIR__ . '/includes/validate.php';
 require __DIR__ . '/includes/settings.php';
 require __DIR__ . '/includes/roles.php';
 require __DIR__ . '/includes/rest.php';

@@ -31,5 +31,5 @@ export const POST: APIRoute = async ({ request }) => {
   });
   if ('url' in result) return json(result);
   if ('lost' in result) return json(result, 409);
-  return json(result, 502);
+  return json(result, result.error === 'busy' ? 503 : 502);
 };

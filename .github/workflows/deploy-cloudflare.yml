@@ -3,10 +3,13 @@ name: Deploy to Cloudflare
 on:
   push:
     branches: [main]
-  # Sent by WordPress after an edit and by the Worker after a sale (see README).
-  repository_dispatch:
-    types: [rebuild]
+  # Started by WordPress after an edit and by the Worker after a sale (see README), or by hand.
   workflow_dispatch:
+    inputs:
+      reason:
+        description: Why the site is being rebuilt
+        required: false
+        default: manual
 
 permissions:
   contents: read
