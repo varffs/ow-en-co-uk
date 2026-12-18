@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { galleryRows } from '../src/lib/gallery';
+import { galleryRows, pairUp } from '../src/lib/gallery';
 
 const names = (rows: { n: string }[][]) => rows.map((row) => row.map((p) => p.n).join('+'));
 const square = (n: string) => ({ n, width: 10, height: 10 });
@@ -17,4 +17,16 @@ test('a landscape photo does not leave a gap beside an odd one out', () => {
 });
 test('a leftover photo stands alone', () => {
   expect(names(galleryRows([square('a'), square('b'), tall('t')]))).toEqual(['a+b', 't']);
+});
+
+const photos = ['a', 'b', 'c', 'd'].map(square);
+const enlarged = (...which: string[]) => (p: { n: string }) => which.includes(p.n);
+test('enlarging the first photo moves the rest along, in order', () => {
+  expect(names(pairUp(photos, enlarged('a')))).toEqual(['a', 'b+c', 'd']);
+});
+test('enlarging the second photo leaves the first on its own before it', () => {
+  expect(names(pairUp(photos, enlarged('b')))).toEqual(['a', 'b', 'c+d']);
+});
+test('enlarging nothing pairs as before', () => {
+  expect(names(pairUp(photos, enlarged()))).toEqual(['a+b', 'c+d']);
 });

@@ -16,7 +16,7 @@ const total = ratios.reduce((a, b) => a + b, 0);
 const columns = photos.length === 1 ? '1fr' : ratios.map((r) => `${r}fr`).join(' ');
 // A lone upright photo takes half the width, as it would in a pair.
 const half = photos.length === 1 && total <= 1;
-// A lone landscape already fills the width, so there is nothing to enlarge.
+// A lone landscape already fills the gallery; on a phone it can still go out to the screen's edges.
 const full = photos.length === 1 && !half;
 const sizes = (share: number) => {
   const of = (n: number) => Math.round(n * share);
@@ -38,7 +38,7 @@ const shared = { quality: 85, loading: eager ? 'eager' : 'lazy', 'data-fade': ga
   {
     images.map((image) => {
       const photo = <Image {...image} {...shared} />;
-      return gallery && !full ? (
+      return gallery ? (
         <button type="button" aria-pressed="false" data-enlarge={sizes(1)}>
           {photo}
         </button>
@@ -75,14 +75,15 @@ const shared = { quality: 85, loading: eager ? 'eager' : 'lazy', 'data-fade': ga
     background: none;
     cursor: zoom-in;
   }
-  /* Enlarged: fills the row in place, and a neighbour drops underneath. */
+  /* Enlarged: has a row to itself (scripts/enlarge.ts moves the others on). */
   [aria-pressed='true'] {
-    grid-column: 1 / -1;
-    order: -1;
     cursor: zoom-out;
   }
-  .half:has([aria-pressed='true']) {
-    width: var(--gallery);
+  /* A landscape already fills the gallery here, so only a phone enlarges it. */
+  @media (min-width: 601px) {
+    .full > [aria-pressed='false'] {
+      pointer-events: none;
+    }
   }
   @media (max-width: 600px) {
     .row {
@@ -94,15 +95,12 @@ const shared = { quality: 85, loading: eager ? 'eager' : 'lazy', 'data-fade': ga
       margin-top: calc(var(--gap) - 36px);
     }
     /* In line with the text and buttons, until a photo is enlarged to the screen's edges. */
-    .gallery:not(.full) {
+    .gallery {
       width: 100%;
       margin-inline: 0;
     }
     .gallery.half {
       width: calc((100% - var(--gap)) / 2);
-    }
-    .gallery.half:has([aria-pressed='true']) {
-      width: 100%;
     }
     [aria-pressed='true'] {
       width: 100vw;

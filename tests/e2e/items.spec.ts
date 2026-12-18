@@ -186,34 +186,73 @@ for (const width of [393, 1512]) {
   });
 }
 
+const box = (page: Page, i: number) =>
+  page.locator('main [aria-pressed]').nth(i).locator('img').evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+const settled = (page: Page) => page.waitForFunction(() => document.getAnimations().length === 0);
+const many = products.find((p) => p.status === 'available' && p.images.length + (p.shoot?.length ?? 0) >= 4)!;
+
 for (const width of [393, 1512]) {
   test(`clicking a photo fills the gallery and clicking again puts it back at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 982 });
-    await page.goto(`items/${pair.slug}/`);
+    await page.goto(`items/${many.slug}/`);
     const photos = page.locator('main [aria-pressed]');
-    const box = (i: number) => photos.nth(i).locator('img').evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
-    const settled = () => page.waitForFunction(() => document.getAnimations().length === 0);
-    await settled();
-    const [front, back] = [await box(0), await box(1)];
-    const full = width < 600 ? width : back.right - front.left;
+    await settled(page);
+    const [first, second, third] = [await box(page, 0), await box(page, 1), await box(page, 2)];
+    const full = width < 600 ? width : second.right - first.left;
 
     await photos.nth(1).click();
-    await settled();
+    await settled(page);
     await expect(photos.nth(1)).toHaveAttribute('aria-pressed', 'true');
-    expect(Math.abs((await box(1)).width - full)).toBeLessThan(1);
-    // The other photo stays small, underneath, on the left.
-    const other = await box(0);
-    expect(other.top).toBeGreaterThan((await box(1)).bottom);
-    expect(Math.abs(other.left - front.left)).toBeLessThan(1);
-    expect(Math.abs(other.width - front.width)).toBeLessThan(1);
+    const big = await box(page, 1);
+    expect(Math.abs(big.width - full)).toBeLessThan(1);
+    // The photos flow on around it in order: the first stays where it was, on its own above it...
+    const before = await box(page, 0);
+    expect(before.bottom).toBeLessThan(big.top);
+    expect(Math.abs(before.left - first.left)).toBeLessThan(1);
+    expect(Math.abs(before.width - first.width)).toBeLessThan(1);
+    // ...and the next one starts the row underneath it.
+    const after = await box(page, 2);
+    expect(after.top).toBeGreaterThan(big.bottom);
+    expect(Math.abs(after.left - first.left)).toBeLessThan(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
     await photos.nth(1).press('Enter');
-    await settled();
-    expect(Math.abs((await box(1)).width - back.width)).toBeLessThan(1);
-    expect((await box(1)).left).toBeCloseTo(back.left, 0);
+    await settled(page);
+    expect(Math.abs((await box(page, 1)).width - second.width)).toBeLessThan(1);
+    expect((await box(page, 1)).left).toBeCloseTo(second.left, 0);
+    // Back in its row (measured against the second photo, as the page may have scrolled).
+    expect((await box(page, 2)).top - (await box(page, 1)).top).toBeCloseTo(third.top - second.top, 0);
+  });
+
+  test(`enlarging the first photo moves the second up beside the third at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 982 });
+    await page.goto(`items/${many.slug}/`);
+    await settled(page);
+    await page.locator('main [aria-pressed]').first().click();
+    await settled(page);
+    const [big, second, third] = [await box(page, 0), await box(page, 1), await box(page, 2)];
+    expect(second.top).toBeGreaterThan(big.bottom);
+    expect(Math.abs(third.top - second.top)).toBeLessThan(1);
+    expect(third.left).toBeGreaterThan(second.right);
   });
 }
+
+test('a landscape photo lines up with the rest on a phone, and taps out to the edges', async ({ page }) => {
+  const landscape = products.find((p) => p.status === 'available' && p.shoot?.some((s) => s.file === '7431.webp'));
+  test.skip(!landscape, 'no landscape photo');
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto(`items/${landscape!.slug}/`);
+  await settled(page);
+  const all = page.locator('main [aria-pressed]');
+  const last = (await all.count()) - 1;
+  const [first, second, wide] = [await box(page, 0), await box(page, 1), await box(page, last)];
+  expect(wide.width).toBeGreaterThan(wide.height);
+  expect(Math.abs(wide.left - first.left)).toBeLessThan(1);
+  expect(Math.abs(wide.right - second.right)).toBeLessThan(1);
+  await all.nth(last).click();
+  await settled(page);
+  expect(Math.abs((await box(page, last)).width - 393)).toBeLessThan(1);
+});
 
 test('an enlarged photo loads a sharper file', async ({ page }) => {
   await page.goto(`items/${pair.slug}/`);
