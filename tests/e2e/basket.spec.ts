@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { A, B, price, sold } from './data';
 
 const add = async (page: Page, slug: string) => {
-  await page.goto(`items/${slug}/`);
+  await page.goto(`shop/${slug}/`);
   await page.getByRole('button', { name: 'Add to basket' }).first().click();
 };
 const icon = (page: Page) => page.locator('header').getByRole('link', { name: /^Basket/ });
@@ -84,13 +84,13 @@ for (const width of [320, 393]) {
 test('a saved basket shows before the photos have loaded', async ({ page }) => {
   await page.addInitScript((slug) => localStorage.setItem('owen-basket', JSON.stringify([slug])), A.slug);
   await page.route(/\.webp/, () => {});
-  await page.goto(`items/${A.slug}/`, { waitUntil: 'commit' });
+  await page.goto(`shop/${A.slug}/`, { waitUntil: 'commit' });
   await expect(page.getByRole('link', { name: 'In your basket' }).first()).toBeVisible();
   await expect(icon(page)).toHaveAccessibleName('Basket, 1 item');
 });
 
 test('buttons turn to an outline on hover without changing size', async ({ page }) => {
-  await page.goto(`items/${A.slug}/`);
+  await page.goto(`shop/${A.slug}/`);
   const button = page.getByRole('button', { name: 'Add to basket' }).first();
   const before = await button.boundingBox();
   await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
@@ -109,13 +109,13 @@ for (const width of [393, 1512]) {
     const usual = (await page.locator('.column > p').first().boundingBox())!;
     await page.goto('basket/');
     const line = page.locator('main p:visible');
-    await expect(line).toHaveText('Your basket is empty, go to the items');
+    await expect(line).toHaveText('Your basket is empty, go to the shop');
     const box = (await line.boundingBox())!;
     expect([box.x, box.y]).toEqual([usual.x, usual.y]);
     await expect(page.locator('main img:visible')).toHaveCount(0);
     expect((await page.locator('main h1').boundingBox())!.width).toBeLessThanOrEqual(1);
-    await page.getByRole('link', { name: 'go to the items' }).click();
-    await expect(page).toHaveURL(/\/items\/$/);
+    await page.getByRole('link', { name: 'go to the shop' }).click();
+    await expect(page).toHaveURL(/\/shop\/$/);
   });
 }
 
@@ -145,7 +145,7 @@ test('basket changes colour with the menu, gradually', async ({ page }) => {
     };
     tick();
   });
-  await page.locator('header nav').getByRole('link', { name: 'Items' }).click();
+  await page.locator('header nav').getByRole('link', { name: 'Shop' }).click();
   await page.waitForTimeout(2500);
   const seen: string[] = await page.evaluate(() => (window as any).seen);
   expect(new Set(seen).size).toBeGreaterThan(5);
@@ -167,7 +167,7 @@ for (const width of [393, 834, 1512]) {
     await page.setViewportSize({ width, height: 900 });
     await add(page, A.slug);
     const sizes = new Set<string>();
-    for (const path of ['', 'story/', 'items/', `items/${A.slug}/`, 'contact/', 'basket/', 'terms/']) {
+    for (const path of ['', 'story/', 'shop/', `shop/${A.slug}/`, 'contact/', 'basket/', 'terms/']) {
       await page.goto(path);
       const { width: w, height: h } = (await icon(page).locator('svg').boundingBox())!;
       sizes.add(`${w}x${h}`);

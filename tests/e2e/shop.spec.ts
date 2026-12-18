@@ -8,14 +8,14 @@ const backdrop = (page: Page) => page.locator('html');
 const menu = (page: Page, name: string) => page.locator('header').getByRole('link', { name });
 
 test('grid links to every cushion and marks the sold one', async ({ page }) => {
-  await page.goto('items/');
+  await page.goto('shop/');
   await expect(page.locator('.grid a')).toHaveCount(products.length);
   await expect(page.locator('.tag')).toHaveCount(products.filter((p) => p.status === 'sold').length);
   if (sold) await expect(page.locator(`a[href$="/${sold.slug}/"]`)).toContainText('Sold');
 });
 
 test('hovering shows the second photo', async ({ page }) => {
-  await page.goto('items/');
+  await page.goto('shop/');
   const tile = page.locator(`a[href$="/${pair.slug}/"]`);
   const second = tile.locator('img').nth(1);
   await expect(second).toHaveCSS('opacity', '0');
@@ -27,7 +27,7 @@ test('hovering shows the second photo', async ({ page }) => {
 test('a cushion with one photo keeps it on hover', async ({ page }) => {
   const single = products.find((p) => p.images.length === 1);
   test.skip(!single, 'every cushion has a second photo');
-  await page.goto('items/');
+  await page.goto('shop/');
   const tile = page.locator(`a[href$="/${single!.slug}/"]`);
   await tile.hover();
   await page.waitForTimeout(500);
@@ -35,11 +35,11 @@ test('a cushion with one photo keeps it on hover', async ({ page }) => {
 });
 
 test('item page has details and an add button, unless sold', async ({ page }) => {
-  await page.goto(`items/${pair.slug}/`);
+  await page.goto(`shop/${pair.slug}/`);
   await expect(page.locator('main')).toContainText(`Price: ${price(pair)}`);
   await expect(page.getByRole('button', { name: 'Add to basket' }).first()).toBeVisible();
   if (!sold) return;
-  await page.goto(`items/${sold.slug}/`);
+  await page.goto(`shop/${sold.slug}/`);
   await expect(page.getByRole('button', { name: 'Add to basket' })).toHaveCount(0);
   await expect(page.locator('main')).toContainText('Sold');
 });
@@ -54,7 +54,7 @@ test('background passes through the checkpoint, to brown and back', async ({ pag
     };
     tick();
   });
-  await menu(page, 'Items').click();
+  await menu(page, 'Shop').click();
   await expect(backdrop(page)).toHaveCSS('background-color', BROWN);
   const seen: string[] = await page.evaluate(() => (window as any).seen);
   const nearClay = seen.some((c) => {
@@ -69,7 +69,7 @@ test('background passes through the checkpoint, to brown and back', async ({ pag
 
 test('changing your mind mid-fade still ends in the right place', async ({ page }) => {
   await page.goto('story/');
-  await menu(page, 'Items').click();
+  await menu(page, 'Shop').click();
   await page.waitForTimeout(100);
   await menu(page, 'Contact').click();
   await expect(page).toHaveURL(/contact/);
@@ -88,11 +88,11 @@ test('reduced motion changes colour at once', async ({ page }) => {
       }, 50),
     ),
   );
-  await menu(page, 'Items').click();
+  await menu(page, 'Shop').click();
   await expect.poll(() => page.evaluate(() => (window as any).after)).toBe(BROWN);
 });
 
-for (const [from, to] of [['story/', 'Items'], ['items/', 'Story']] as const) {
+for (const [from, to] of [['story/', 'Shop'], ['shop/', 'Story']] as const) {
   test(`colour fade from ${from} is slow, with no jump or stall`, async ({ page }) => {
     await page.goto(from);
     await page.evaluate(() => {
@@ -138,7 +138,7 @@ for (const width of [393, 1512]) {
     await page.goto('contact/');
     const usual = (await page.locator('.column > p').first().boundingBox())!;
     for (const product of [withShoot, without]) {
-      await page.goto(`items/${product.slug}/`);
+      await page.goto(`shop/${product.slug}/`);
       const name = (await page.locator('h1').boundingBox())!;
       expect([name.x, name.y]).toEqual([usual.x, usual.y]);
       const photos = await page
@@ -162,7 +162,7 @@ for (const width of [393, 1512]) {
 }
 
 test('adding from the bottom button changes both and keeps your place', async ({ page }) => {
-  await page.goto(`items/${withShoot.slug}/`);
+  await page.goto(`shop/${withShoot.slug}/`);
   await page.getByRole('button', { name: 'Add to basket' }).last().click();
   const links = page.getByRole('link', { name: 'In your basket' });
   await expect(links).toHaveCount(2);
@@ -176,7 +176,7 @@ for (const width of [393, 1512]) {
     );
     test.skip(!odd, 'no cushion has a leftover photo');
     await page.setViewportSize({ width, height: 982 });
-    await page.goto(`items/${odd!.slug}/`);
+    await page.goto(`shop/${odd!.slug}/`);
     const boxes = await page
       .locator('main img')
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
@@ -194,7 +194,7 @@ const many = products.find((p) => p.status === 'available' && p.images.length + 
 for (const width of [393, 1512]) {
   test(`clicking a photo fills the gallery and clicking again puts it back at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 982 });
-    await page.goto(`items/${many.slug}/`);
+    await page.goto(`shop/${many.slug}/`);
     const photos = page.locator('main [aria-pressed]');
     await settled(page);
     const [first, second, third] = [await box(page, 0), await box(page, 1), await box(page, 2)];
@@ -226,7 +226,7 @@ for (const width of [393, 1512]) {
 
   test(`enlarging the first photo moves the second up beside the third at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 982 });
-    await page.goto(`items/${many.slug}/`);
+    await page.goto(`shop/${many.slug}/`);
     await settled(page);
     await page.locator('main [aria-pressed]').first().click();
     await settled(page);
@@ -241,7 +241,7 @@ test('a landscape photo lines up with the rest on a phone, and taps out to the e
   const landscape = products.find((p) => p.status === 'available' && p.shoot?.some((s) => s.file === '7431.webp'));
   test.skip(!landscape, 'no landscape photo');
   await page.setViewportSize({ width: 393, height: 852 });
-  await page.goto(`items/${landscape!.slug}/`);
+  await page.goto(`shop/${landscape!.slug}/`);
   await settled(page);
   const all = page.locator('main [aria-pressed]');
   const last = (await all.count()) - 1;
@@ -255,7 +255,7 @@ test('a landscape photo lines up with the rest on a phone, and taps out to the e
 });
 
 test('an enlarged photo loads a sharper file', async ({ page }) => {
-  await page.goto(`items/${pair.slug}/`);
+  await page.goto(`shop/${pair.slug}/`);
   const photo = page.locator('main [aria-pressed]').first();
   const size = () =>
     photo.locator('img').evaluate((el: HTMLImageElement) => Number(el.currentSrc && el.srcset.split(', ').find((s) => new URL(s.split(' ')[0]!, location.href).href === el.currentSrc)!.split(' ')[1]!.replace('w', '')));

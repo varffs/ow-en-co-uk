@@ -17,7 +17,7 @@ const available = products.filter((p) => p.status === 'available');
       {
         available.map(({ slug, name, price, images }) => (
           <li data-row={slug} hidden>
-            <a href={url(`/items/${slug}/`)} tabindex="-1" aria-hidden="true">
+            <a href={url(`/shop/${slug}/`)} tabindex="-1" aria-hidden="true">
               <Image
                 data-fade
                 class="cutout"
@@ -30,7 +30,7 @@ const available = products.filter((p) => p.status === 'available');
             </a>
             <div data-fade>
               <p>
-                <a class="name" href={url(`/items/${slug}/`)}>{name}</a>,
+                <a class="name" href={url(`/shop/${slug}/`)}>{name}</a>,
               </p>
               <p>Price: {formatPrice(price)}</p>
               <button type="button" data-remove={slug} aria-label={`Remove ${name}`}>
@@ -47,7 +47,7 @@ const available = products.filter((p) => p.status === 'available');
       <a class="button" href={url('/checkout/')}>Checkout</a>
     </div>
     <div class="column" data-empty data-fade hidden>
-      <p>Your basket is empty, <a href={url('/items/')}>go to the items</a></p>
+      <p>Your basket is empty, <a href={url('/shop/')}>go to the shop</a></p>
     </div>
   </div>
 </Base>

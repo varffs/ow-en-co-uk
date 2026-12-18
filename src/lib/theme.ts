@@ -1,6 +1,6 @@
 export type Theme = 'cream' | 'brown';
 
-/** The Items grid is the only brown page. */
+/** The Shop grid is the only brown page. */
 export function themeForPath(pathname: string): Theme {
-  return /\/items\/?$/.test(pathname) ? 'brown' : 'cream';
+  return /\/shop\/?$/.test(pathname) ? 'brown' : 'cream';
 }

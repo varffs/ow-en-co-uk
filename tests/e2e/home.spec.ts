@@ -141,8 +141,8 @@ test('arriving before the previous page finished loading still runs one slidesho
     await route.continue().catch(() => {});
   });
   await page.goto('');
-  await page.locator('header').getByRole('link', { name: 'Items' }).click();
-  await expect(page).toHaveURL(/items/);
+  await page.locator('header').getByRole('link', { name: 'Shop' }).click();
+  await expect(page).toHaveURL(/shop/);
   await page.goBack();
   await expect(page.locator(active)).toHaveCount(1);
   const end = Date.now() + 14000;

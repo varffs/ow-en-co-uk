@@ -11,8 +11,8 @@ const photo = {
 };
 ---
 
-<Base title="Items, Ow. En." description="One-of-a-kind sheepskin cushions, made in Dorset.">
-  <h1 class="visually-hidden">Items</h1>
+<Base title="Shop, Ow. En." description="One-of-a-kind sheepskin cushions, made in Dorset.">
+  <h1 class="visually-hidden">Shop</h1>
   <div class="column">
     <p>
       Each sheepskin is unique, this by default makes every cushion one of a kind with their designs being led by the
@@ -26,7 +26,7 @@ const photo = {
         const [first, second] = images;
         return (
           <li>
-            <a href={url(`/items/${slug}/`)} class:list={[{ swaps: second, sold: status === 'sold' }]}>
+            <a href={url(`/shop/${slug}/`)} class:list={[{ swaps: second, sold: status === 'sold' }]}>
               <span class="visually-hidden">{name}. </span>
               <Image
                 class="cutout"
