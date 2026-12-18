@@ -1,0 +1,31 @@
+---
+import { url } from '../lib/url';
+
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const [terms, privacy] = [url('/terms/'), url('/privacy/')];
+const current = (href: string) => (here === href ? 'page' : undefined);
+---
+
+<footer>
+  <a href={terms} aria-current={current(terms)}>Terms</a>, <a href={privacy} aria-current={current(privacy)}>Privacy</a>
+</footer>
+
+<style>
+  footer {
+    padding: 0 var(--edge) 40px;
+    color: var(--nav);
+    font: 400 16px / 20px var(--sans);
+  }
+  a {
+    text-decoration: none;
+  }
+  a:hover,
+  a[aria-current] {
+    text-decoration: underline;
+  }
+  @media (max-width: 600px) {
+    footer {
+      padding-bottom: 28px;
+    }
+  }
+</style>

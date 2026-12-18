@@ -11,8 +11,10 @@ import { url } from '../lib/url';
 <style>
   a {
     position: absolute;
-    top: 38px;
+    /* Level with the menu: same top, same line height. */
+    top: 46px;
     right: 54px;
+    height: 34px;
     z-index: 2;
     display: flex;
     align-items: center;
@@ -27,8 +29,13 @@ import { url } from '../lib/url';
   }
   svg {
     display: block;
-    width: 42px;
-    height: 48px;
+    width: 27px;
+    height: 31px;
+  }
+  @media (max-width: 1250px) {
+    a {
+      top: 43px;
+    }
   }
   @media (max-width: 600px) {
     a {
@@ -38,8 +45,8 @@ import { url } from '../lib/url';
       font-size: 16px;
     }
     svg {
-      width: 30px;
-      height: 34px;
+      width: 21px;
+      height: 24px;
     }
   }
 </style>

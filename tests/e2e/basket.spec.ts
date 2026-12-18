@@ -132,3 +132,32 @@ for (const width of [320, 393]) {
     expect(Math.abs(basket.y + basket.height / 2 - (row.y + row.height / 2))).toBeLessThan(2);
   });
 }
+
+test('basket changes colour with the menu, gradually', async ({ page }) => {
+  await add(page, A.slug);
+  await page.goto('story/');
+  await page.evaluate(() => {
+    const seen = ((window as any).seen = [] as string[]);
+    const tick = () => {
+      const link = document.querySelector('header [data-basket-link]');
+      if (link) seen.push(getComputedStyle(link).color);
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  await page.locator('header nav').getByRole('link', { name: 'Items' }).click();
+  await page.waitForTimeout(2500);
+  const seen: string[] = await page.evaluate(() => (window as any).seen);
+  expect(new Set(seen).size).toBeGreaterThan(5);
+});
+
+for (const width of [393, 1512]) {
+  test(`basket is about as tall as the menu text at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await add(page, A.slug);
+    const size = parseFloat(await page.locator('header nav').evaluate((el) => getComputedStyle(el).fontSize));
+    const drawing = (await icon(page).locator('svg').boundingBox())!;
+    expect(drawing.height).toBeLessThanOrEqual(size * 1.15);
+    expect(drawing.height).toBeGreaterThanOrEqual(size * 0.8);
+  });
+}

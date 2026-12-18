@@ -9,6 +9,8 @@ const pages = [
   { path: 'contact/', current: 'Contact' },
   { path: 'basket/', current: null },
   { path: 'checkout/', current: null },
+  { path: 'terms/', current: null },
+  { path: 'privacy/', current: null },
 ];
 
 for (const width of [393, 834, 1512]) {
@@ -91,4 +93,23 @@ test('Contact has one landscape photo', async ({ page }) => {
   await expect(photo).toHaveCount(1);
   const box = (await photo.boundingBox())!;
   expect(box.width).toBeGreaterThan(box.height);
+});
+
+test('every page but the home page links to the terms and privacy pages at the foot', async ({ page }) => {
+  for (const { path } of pages) {
+    await page.goto(path);
+    const foot = page.locator('footer');
+    if (!path) {
+      await expect(foot).toHaveCount(0);
+      continue;
+    }
+    await expect(foot.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', /\/terms\/$/);
+    await expect(foot.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', /\/privacy\/$/);
+    const bottom = (await foot.boundingBox())!;
+    const content = (await page.locator('main').boundingBox())!;
+    expect(bottom.y).toBeGreaterThanOrEqual(content.y + content.height - 1);
+  }
+  await page.goto('story/');
+  await page.locator('footer').getByRole('link', { name: 'Terms' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms and conditions,');
 });

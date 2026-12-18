@@ -3,6 +3,7 @@ import '@fontsource-variable/inter/wght.css';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import BasketLink from '../components/BasketLink.astro';
+import Footer from '../components/Footer.astro';
 import Nav from '../components/Nav.astro';
 import { products } from '../lib/products';
 import { themeForPath } from '../lib/theme';
@@ -10,11 +11,14 @@ import { themeForPath } from '../lib/theme';
 interface Props {
   title: string;
   description?: string;
+  /** Links to the terms and privacy pages; the home page leaves them off. */
+  footer?: boolean;
 }
 
 const {
   title,
   description = 'Ow. En. is a tiny brand working out of Dorset, making sheepskin cushions in house.',
+  footer = true,
 } = Astro.props;
 const catalogue = products.map(({ slug, price, status }) => ({ slug, price, status }));
 ---
@@ -37,6 +41,7 @@ const catalogue = products.map(({ slug, price, status }) => ({ slug, price, stat
     <main>
       <slot />
     </main>
+    {footer && <Footer />}
     <p id="announce" class="visually-hidden" aria-live="polite"></p>
     <script is:inline type="application/json" id="catalogue" set:html={JSON.stringify(catalogue)} />
     <script>

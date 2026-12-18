@@ -61,7 +61,10 @@ function settle(el: Element, prop: Prop, to: string, duration: number, from?: st
   animation?.finished.then(() => animation.cancel()).catch(() => {});
 }
 
-let menuColour = '';
+/** The menu, basket and footer stay on screen between pages and change colour with the background. */
+const CHROME = ['header nav', 'header [data-basket-link]', 'footer'];
+let chromeColours: (string | undefined)[] = [];
+const chrome = () => CHROME.map((selector) => document.querySelector<HTMLElement>(selector));
 
 document.addEventListener('astro:before-preparation', (event) => {
   if (still()) return;
@@ -74,14 +77,15 @@ document.addEventListener('astro:before-preparation', (event) => {
 });
 
 document.addEventListener('astro:before-swap', () => {
-  const menu = document.querySelector('header nav');
-  if (menu) menuColour = getComputedStyle(menu).color;
+  chromeColours = chrome().map((el) => el && getComputedStyle(el).color);
 });
 
 document.addEventListener('astro:after-swap', () => {
   releaseBackground();
   if (still()) return;
-  const menu = document.querySelector('header nav');
-  if (menu) settle(menu, 'color', getComputedStyle(menu).color, BACKGROUND * (1 - CHECKPOINT_AT), menuColour);
+  chrome().forEach((el, i) => {
+    const from = chromeColours[i];
+    if (el && from) settle(el, 'color', getComputedStyle(el).color, BACKGROUND * (1 - CHECKPOINT_AT), from);
+  });
   contents().forEach((el) => settle(el, 'opacity', '1', TEXT_IN, '0'));
 });
