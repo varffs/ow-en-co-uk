@@ -8,7 +8,7 @@ const pages = [
   { path: `shop/${products[0]!.slug}/`, current: null },
   { path: 'contact/', current: 'Contact' },
   { path: 'basket/', current: null },
-  { path: 'checkout/', current: null },
+  { path: 'basket/thanks/', current: null },
   { path: 'terms/', current: null },
   { path: 'privacy/', current: null },
 ];

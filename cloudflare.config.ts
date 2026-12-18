@@ -15,6 +15,16 @@ export default defineConfig({
       HOLD_LIMIT: bindings.rateLimit({ namespace: '1001', simple: { limit: 30, period: 60 } }),
       /** At most 10 new holds a minute from one network address, however many basket ids it makes up. */
       ADD_LIMIT: bindings.rateLimit({ namespace: '1002', simple: { limit: 10, period: 60 } }),
+      /** The site's own address, for Stripe's return links and product photos. */
+      SITE_URL: bindings.text(process.env.SITE_URL || 'http://localhost:4329'),
+      /** Stripe shipping rate ids, comma separated, created in the Stripe dashboard. */
+      SHIPPING_RATES: bindings.text(process.env.SHIPPING_RATES || ''),
+      /** Countries Stripe Checkout accepts delivery addresses for, comma separated. */
+      SHIPPING_COUNTRIES: bindings.text(process.env.SHIPPING_COUNTRIES || 'GB'),
+      /** Stripe restricted key (rk_…): Checkout Sessions write. */
+      STRIPE_KEY: bindings.secret(),
+      /** Signing secret of the Stripe webhook endpoint (whsec_…). */
+      STRIPE_WEBHOOK_SECRET: bindings.secret(),
     },
   },
 });

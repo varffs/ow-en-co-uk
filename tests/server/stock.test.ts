@@ -7,6 +7,7 @@ import {
   hold,
   heldBy,
   markTold,
+  openSessions,
   pendingWordPress,
   release,
   relist,
@@ -99,6 +100,12 @@ describe('checkout', () => {
   });
   test('repeated slugs are reserved once', async () => {
     expect(await reserve(db, A, ['c1', 'c1'], 'sess_1', T + 1000, T)).toEqual({ ok: true });
+  });
+  test('openSessions finds this basket’s checkouts still open for those cushions', async () => {
+    await reserve(db, A, ['c1'], 'sess_1', T + 1000, T);
+    await reserve(db, A, ['c2'], 'sess_2', T - 1, T - 10);
+    await reserve(db, B, ['c3'], 'sess_3', T + 1000, T);
+    expect(await openSessions(db, A, ['c1', 'c2', 'c3'], T)).toEqual(['sess_1']);
   });
   test('attachSession only moves this basket’s reservation', async () => {
     await reserve(db, A, ['c1'], 'pending_x', T + 1000, T);

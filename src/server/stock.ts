@@ -117,6 +117,19 @@ export async function reserve(
   }
 }
 
+/** This basket's checkouts still open for any of these cushions (say, a Stripe tab left open). */
+export async function openSessions(db: D1Database, basket: string, slugs: string[], now: number): Promise<string[]> {
+  if (!slugs.length) return [];
+  const { results } = await db
+    .prepare(
+      `SELECT DISTINCT session FROM stock WHERE basket = ? AND state = 'reserved' AND until >= ?
+       AND slug IN (${slugs.map((_, i) => `?${i + 3}`).join(', ')})`,
+    )
+    .bind(basket, now, ...slugs)
+    .all<{ session: string }>();
+  return results.map((r) => r.session);
+}
+
 /** Replaces the id this basket's reservation was made under with the Stripe session's own id. */
 export async function attachSession(db: D1Database, basket: string, placeholder: string, session: string) {
   await db

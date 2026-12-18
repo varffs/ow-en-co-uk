@@ -7,7 +7,7 @@ import {
   totalPence,
   type BasketProduct,
 } from '../lib/basket';
-import { holdOne, liveState, releaseOne, renewAll } from './holds';
+import { cancelCheckout, checkout, holdOne, liveState, releaseOne, renewAll } from './holds';
 
 // Kept for the whole visit, so the basket survives browsing even if storage is blocked.
 const store = createBasketStore(() => window.localStorage);
@@ -66,6 +66,13 @@ function refresh(): { slugs: string[]; total: string } {
 /** Renews this basket's holds, drops any someone else took, and learns what others hold or bought. */
 async function sync() {
   const products = catalogue();
+  // Back from Stripe: after paying, the basket is done; after not paying, that checkout is closed first.
+  if (document.querySelector('[data-thanks]')) store.write([]);
+  const cancelled = new URLSearchParams(location.search).get('cancelled');
+  if (cancelled) {
+    await cancelCheckout(basket, cancelled);
+    history.replaceState(history.state, '', location.pathname);
+  }
   const renewed = await renewAll(basket, store.read(products));
   if (renewed?.lost.length) {
     let slugs = store.read(products);
@@ -79,7 +86,34 @@ async function sync() {
   refresh();
 }
 
+/** Checkout: Stripe's page, or the cushions that went meanwhile, or a message to try again. */
+async function startCheckout(button: HTMLButtonElement) {
+  const products = catalogue();
+  const error = document.querySelector<HTMLElement>('[data-checkout-error]');
+  if (error) error.hidden = true;
+  button.disabled = true;
+  const result = await checkout(basket, store.read(products));
+  if (result && 'url' in result) {
+    location.href = result.url;
+    return;
+  }
+  button.disabled = false;
+  if (result && 'lost' in result) {
+    let slugs = store.read(products);
+    for (const slug of result.lost) slugs = removeFromBasket(slugs, slug);
+    store.write(slugs);
+    refresh();
+    const names = result.lost.map((slug) => products.find((p) => p.slug === slug)?.name ?? slug);
+    announce(`${names.join(' and ')} ${names.length === 1 ? 'is' : 'are'} no longer available, so we took ${names.length === 1 ? 'it' : 'them'} out of your basket`);
+  } else if (error) {
+    error.hidden = false;
+    announce(error.textContent ?? '');
+  }
+}
+
 document.addEventListener('click', async (event) => {
+  const checkoutButton = (event.target as Element).closest<HTMLButtonElement>('[data-checkout]');
+  if (checkoutButton) return startCheckout(checkoutButton);
   const button = (event.target as Element).closest<HTMLElement>('[data-add], [data-remove]');
   if (!button) return;
   const products = catalogue();

@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+---
+
+<!-- Stripe brings the visitor here after paying; basket-ui.ts empties the basket. -->
+<Base title="Thank you, Ow. En.">
+  <div class="column" data-thanks>
+    <h1 class="visually-hidden">Thank you</h1>
+    <p>Thank you. A receipt is on its way.</p>
+    <p><a href={url('/shop/')}>Back to the shop</a></p>
+  </div>
+</Base>

@@ -1,0 +1,37 @@
+import Stripe from 'stripe';
+import { expire, seen, sell } from './stock';
+
+/** Checks Stripe's signature and reads the event (Workers need the async, Web Crypto variant). */
+export function verifyEvent(stripe: Stripe, payload: string, signature: string, secret: string): Promise<Stripe.Event> {
+  return stripe.webhooks.constructEventAsync(payload, signature, secret, undefined, Stripe.createSubtleCryptoProvider());
+}
+
+type Deps = {
+  db: D1Database;
+  /** Ticks "Sold" in WordPress; may fail, the scheduled retry catches up (Task 8). */
+  markSold: (slugs: string[]) => Promise<void>;
+  /** Asks GitHub to rebuild the site. */
+  rebuild: (reason: string) => Promise<void>;
+};
+
+/**
+ * Records what Stripe tells us. A paid checkout becomes a sale; an expired one frees its cushions.
+ * Each event is handled once, however often Stripe sends it, and a sale is never undone here.
+ */
+export async function handleEvent(event: Stripe.Event, deps: Deps): Promise<void> {
+  if (await seen(deps.db, event.id)) return;
+  if (event.type === 'checkout.session.completed') {
+    const session = event.data.object;
+    if (session.payment_status !== 'paid') {
+      // Only instant payment methods are switched on, so this should not happen; the reservation runs out.
+      console.warn(`Checkout ${session.id} completed without payment (${session.payment_status})`);
+      return;
+    }
+    const slugs = await sell(deps.db, session.id);
+    if (!slugs.length) return;
+    await deps.markSold(slugs).catch((error) => console.warn('WordPress not told of sale yet:', error));
+    await deps.rebuild('sale').catch((error) => console.warn('Rebuild not requested:', error));
+  } else if (event.type === 'checkout.session.expired') {
+    await expire(deps.db, event.data.object.id);
+  }
+}

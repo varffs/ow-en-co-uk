@@ -64,11 +64,50 @@ test('works while browsing even if storage is blocked', async ({ page }) => {
   await expect(rows(page)).toHaveCount(1);
 });
 
-test('checkout leads to the stand-in page', async ({ page }) => {
+test('checkout sends the basket to Stripe, and the thanks page empties it', async ({ page }) => {
+  let sent: unknown;
+  await page.route('**/api/checkout/', async (route) => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({ json: { url: '/basket/thanks/?session=cs_test_1' } });
+  });
   await add(page, A.slug);
   await page.goto('basket/');
-  await page.getByRole('link', { name: 'Checkout' }).click();
-  await expect(page.locator('main')).toContainText('Nothing has been charged');
+  await page.getByRole('button', { name: 'Checkout' }).click();
+  await expect(page).toHaveURL(/\/basket\/thanks\//);
+  expect(sent).toMatchObject({ slugs: [A.slug] });
+  await expect(page.locator('main')).toContainText('Thank you');
+  await expect(icon(page)).toHaveCount(0);
+});
+
+test('a cushion someone else took is dropped at checkout, and said so', async ({ page }) => {
+  await page.route('**/api/checkout/', (route) => route.fulfill({ status: 409, json: { lost: [A.slug] } }));
+  await add(page, A.slug);
+  await add(page, B.slug);
+  await page.goto('basket/');
+  await page.getByRole('button', { name: 'Checkout' }).click();
+  await expect(page.locator('#announce')).toContainText(`${A.name} is no longer available`);
+  await expect(rows(page)).toHaveCount(1);
+});
+
+test('when checkout is unavailable the basket says so and keeps everything', async ({ page }) => {
+  await page.route('**/api/checkout/', (route) => route.fulfill({ status: 502, json: { error: 'stripe' } }));
+  await add(page, A.slug);
+  await page.goto('basket/');
+  await page.getByRole('button', { name: 'Checkout' }).click();
+  await expect(page.locator('[data-checkout-error]')).toBeVisible();
+  await expect(rows(page)).toHaveCount(1);
+});
+
+test('coming back from Stripe without paying keeps the basket', async ({ page }) => {
+  let cancelled: unknown;
+  await page.route('**/api/checkout/cancel/', async (route) => {
+    cancelled = route.request().postDataJSON();
+    await route.fulfill({ json: { closed: true } });
+  });
+  await add(page, A.slug);
+  await page.goto('basket/?cancelled=cs_test_9');
+  await expect(rows(page)).toHaveCount(1);
+  await expect.poll(() => cancelled).toMatchObject({ session: 'cs_test_9' });
 });
 
 for (const width of [320, 393]) {

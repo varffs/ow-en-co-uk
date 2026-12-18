@@ -44,7 +44,8 @@ const available = (await getProducts()).filter((p) => !p.sold);
     <div class="summary" data-full data-fade hidden>
       <p>Total: <span data-total></span></p>
       <p>Shipping added at checkout</p>
-      <a class="button" href={url('/checkout/')}>Checkout</a>
+      <button class="button" type="button" data-checkout>Checkout</button>
+      <p data-checkout-error hidden>Checkout isn't available right now. Please try again in a moment.</p>
     </div>
     <div class="column" data-empty data-fade hidden>
       <p>Your basket is empty, <a href={url('/shop/')}>go to the shop</a></p>

@@ -40,5 +40,29 @@ export function releaseOne(basket: string, slug: string): void {
   void post(basket, 'remove', [slug], true);
 }
 
+/** Starts a Stripe checkout for the basket. */
+export async function checkout(basket: string, slugs: string[]): Promise<{ url: string } | { lost: string[] } | null> {
+  try {
+    const response = await fetch(url('/api/checkout/'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ basket, slugs }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (response.status === 200 || response.status === 409) return await response.json();
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** The visitor came back from Stripe without paying: close that checkout and keep the basket. */
+export const cancelCheckout = (basket: string, session: string) =>
+  call<{ closed: boolean }>('/api/checkout/cancel/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ basket, session }),
+  });
+
 /** Cushions in anyone's basket or checkout, and cushions sold since the last build; null if offline. */
 export const liveState = () => call<{ held: string[]; sold: string[] }>('/api/availability/', { cache: 'no-store' });

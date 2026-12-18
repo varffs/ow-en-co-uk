@@ -30,6 +30,24 @@ Once, on the client's Cloudflare account (Patrick is a member). The `cf` CLI rep
 Until step 4 is done the workflow builds and tests but does not deploy. The GitHub Pages prototype stays up at
 its last version until go-live.
 
+## Setting up Stripe
+
+The client's own Stripe account. Develop and test in a Stripe sandbox; live keys only go on the live Worker.
+
+1. Payment methods (dashboard, Settings > Payments): cards, Apple Pay and Google Pay only. Switch off anything
+   that pays later, such as bank debits: a payment must not arrive after its 30-minute checkout has closed.
+2. Shipping rates (Product catalogue > Shipping rates): one per region. Put their ids, comma separated, in the
+   GitHub variable `SHIPPING_RATES`, and the countries in `SHIPPING_COUNTRIES` (e.g. `GB,IE,FR`).
+3. A restricted key (Developers > API keys > Create restricted key) with Checkout Sessions: Write, nothing else.
+4. A webhook endpoint (Developers > Webhooks) at `https://<site>/api/stripe-webhook/` for
+   `checkout.session.completed` and `checkout.session.expired`.
+5. Put the key and the endpoint's signing secret on the Worker:
+   `npx cf workers secrets update STRIPE_KEY` and `npx cf workers secrets update STRIPE_WEBHOOK_SECRET`.
+   Locally, put them in `.dev.vars` (git-ignored) as `STRIPE_KEY=rk_test_…` and `STRIPE_WEBHOOK_SECRET=whsec_…`,
+   and forward test webhooks with `stripe listen --forward-to localhost:4329/api/stripe-webhook/`.
+
+No Stripe Tax: the client is not VAT registered. Orders, receipts and refunds live in the Stripe dashboard.
+
 ## Edit the shop
 
 All content lives in content collections (`src/content.config.ts`, shapes in `src/lib/schemas.ts`). Without
