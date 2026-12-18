@@ -56,10 +56,10 @@ const slides = await getSlides();
     opacity: 0;
     visibility: hidden;
     transform: translate(-50%, -50%);
-    /* Fading out takes the light logo with it (timings match scripts/slideshow.ts). */
+    /* Fading out takes the light logo with it. Timings come from scripts/slideshow.ts. */
     transition:
-      opacity 1300ms ease-in-out,
-      visibility 0s 1300ms;
+      opacity var(--photo-fade) ease-in-out,
+      visibility 0s var(--photo-fade);
   }
   .slide:global(.is-active) {
     opacity: 1;
@@ -69,7 +69,7 @@ const slides = await getSlides();
   /* The light logo comes in on the photo only as it is about to go. */
   .slide > :global(.logo) {
     opacity: 0;
-    transition: opacity 1000ms ease-in-out;
+    transition: opacity var(--mark-fade) ease-in-out;
   }
   .slide:global(.is-marked) > :global(.logo) {
     opacity: 1;
@@ -98,7 +98,7 @@ const slides = await getSlides();
     }
     /* Here the logo only shows where it crosses the photo. */
     .stage > :global(.logo) {
-      transition: opacity 1300ms ease-in-out;
+      transition: opacity var(--photo-fade) ease-in-out;
     }
     .stage:global(.has-photo) > :global(.logo) {
       opacity: 0;

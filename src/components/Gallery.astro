@@ -1,0 +1,20 @@
+---
+import type { Photo } from '../lib/content';
+import { galleryRows } from '../lib/gallery';
+import PhotoRow from './PhotoRow.astro';
+
+// A cushion's photos: laid out in rows (uprights in pairs, landscapes alone), each one
+// enlargeable on click (scripts/enlarge.ts regroups the rows around it).
+interface Props {
+  photos: (Photo & { cutout: boolean })[];
+}
+const rows = galleryRows(Astro.props.photos.map((p) => ({ ...p, width: p.src.width, height: p.src.height })));
+---
+
+<div class="gallery">
+  {rows.map((row, i) => <PhotoRow photos={row} enlarge eager={i === 0} />)}
+</div>
+
+<script>
+  import '../scripts/enlarge';
+</script>

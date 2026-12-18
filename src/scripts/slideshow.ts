@@ -2,15 +2,16 @@ import { nextReady } from '../lib/slides';
 
 // Each photo: fades in over the logo, plain; the light logo fades in on top of it;
 // the two fade out together, back to the logo; then straight on to the next photo.
-// Timings in milliseconds. The fades themselves are set in index.astro.
+// Timings in milliseconds. This file is the one place they are set: the fades in index.astro read
+// --photo-fade and --mark-fade, written onto the stage below.
 
 /** How long the logo has the screen to itself before the first photo, loading time included. */
 const LOGO_ALONE = 1250;
 /** From the photo starting to fade in until the light logo starts to appear. */
 const PHOTO = 3000;
-/** The light logo fading in (index.astro). The photo starts to fade out as soon as it is in. */
+/** The light logo fading in. The photo starts to fade out as soon as it is in. */
 const MARKED = 1000;
-/** The photo and light logo fading out together (index.astro). The next photo follows at once. */
+/** A photo fading in, and the photo and light logo fading out together. The next photo follows at once. */
 const FADE_OUT = 1300;
 /** One whole turn, used to pace loading. */
 const HOLD = PHOTO + MARKED + FADE_OUT;
@@ -26,6 +27,8 @@ function logoShownFor() {
 }
 
 function start(stage: HTMLElement) {
+  stage.style.setProperty('--photo-fade', `${FADE_OUT}ms`);
+  stage.style.setProperty('--mark-fade', `${MARKED}ms`);
   const slides = [...stage.querySelectorAll<HTMLElement>('.slide')];
   const ready = slides.map(() => false);
   let current = -1;

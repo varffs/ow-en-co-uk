@@ -203,3 +203,12 @@ test('each photo shows plain, takes the light logo, then both fade out before th
   expect(next[0] - leaving[0]).toBeGreaterThan(1250);
   expect(next[0] - leaving[0]).toBeLessThan(1450);
 });
+
+test('fade lengths come from the script', async ({ page }) => {
+  await page.goto('');
+  await expect(page.locator(active)).toHaveCount(1);
+  await expect(page.locator('.slide').first()).toHaveCSS('transition-duration', /^1\.3s/);
+  await expect(page.locator('.slide .logo').first()).toHaveCSS('transition-duration', '1s');
+  const fromScript = await page.locator('.stage').evaluate((el) => getComputedStyle(el).getPropertyValue('--photo-fade').trim());
+  expect(fromScript).toBe('1300ms');
+});

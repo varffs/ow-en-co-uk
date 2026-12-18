@@ -1,9 +1,8 @@
 ---
 import AddToBasket from '../../components/AddToBasket.astro';
-import PhotoRow from '../../components/PhotoRow.astro';
+import Gallery from '../../components/Gallery.astro';
 import Base from '../../layouts/Base.astro';
 import { formatPrice } from '../../lib/basket';
-import { galleryRows } from '../../lib/gallery';
 import { getProducts, type Product } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -18,7 +17,6 @@ const photos = [
   ...images.map((photo) => ({ ...photo, cutout: true })),
   ...shoot.map((photo) => ({ ...photo, cutout: false })),
 ];
-const rows = galleryRows(photos.map((p) => ({ ...p, width: p.src.width, height: p.src.height })));
 ---
 
 <Base title={`${name}, Ow. En.`} description={story}>
@@ -34,7 +32,7 @@ const rows = galleryRows(photos.map((p) => ({ ...p, width: p.src.width, height: 
       {sold && <p>Sold</p>}
     </div>
     {!sold && <AddToBasket slug={slug} name={name} />}
-    {rows.map((row, i) => <PhotoRow photos={row} gallery eager={i === 0} />)}
+    <Gallery photos={photos} />
     {
       !sold && (
         <div class="after">
@@ -45,9 +43,6 @@ const rows = galleryRows(photos.map((p) => ({ ...p, width: p.src.width, height: 
   </article>
 </Base>
 
-<script>
-  import '../../scripts/enlarge';
-</script>
 
 <style>
   .details {

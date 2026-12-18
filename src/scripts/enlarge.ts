@@ -6,7 +6,7 @@ const DURATION = 350;
 
 /** Regroups the gallery's photos into rows: enlarged and landscape photos alone, the rest in pairs. */
 function relayout(gallery: Element) {
-  const rows = [...gallery.querySelectorAll<HTMLElement>(':scope > .row.gallery')];
+  const rows = [...gallery.querySelectorAll<HTMLElement>(':scope > .row')];
   const template = rows[0];
   if (!template) return;
   const buttons = rows.flatMap((row) => [...row.querySelectorAll<HTMLElement>(':scope > [data-enlarge]')]);
@@ -36,11 +36,13 @@ function relayout(gallery: Element) {
 
 document.addEventListener('click', (event) => {
   const button = (event.target as Element).closest<HTMLElement>('[data-enlarge]');
-  const gallery = button?.closest('article');
+  const gallery = button?.closest('.gallery');
   const img = button?.querySelector('img');
   if (!button || !gallery || !img) return;
 
-  const parts = [...gallery.querySelectorAll<HTMLElement>('.row img, .row ~ .after')];
+  // The photos, and whatever follows the gallery (the second Add to basket button).
+  const after = [...(gallery.parentElement?.querySelectorAll<HTMLElement>(':scope > .gallery ~ *') ?? [])];
+  const parts = [...gallery.querySelectorAll<HTMLElement>('.row img'), ...after];
   const before = parts.map((el) => el.getBoundingClientRect());
 
   const enlarge = button.getAttribute('aria-pressed') !== 'true';

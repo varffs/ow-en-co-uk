@@ -5,11 +5,11 @@ import { Image } from 'astro:assets';
 interface Props {
   /** One or two photos. A pair shares one height, whatever the shapes. */
   photos: { src: ImageMetadata; alt: string; cutout?: boolean }[];
-  /** For item pages: photos can be enlarged, and fade one by one (see .cutout in global.css). */
-  gallery?: boolean;
+  /** In a cushion's Gallery: photos can be enlarged, and fade one by one (see .cutout in global.css). */
+  enlarge?: boolean;
   eager?: boolean;
 }
-const { photos, gallery = false, eager = false } = Astro.props;
+const { photos, enlarge = false, eager = false } = Astro.props;
 const ratios = photos.map(({ src }) => src.width / src.height);
 const total = ratios.reduce((a, b) => a + b, 0);
 // Columns totalling under 1fr would leave part of the row empty.
@@ -31,14 +31,14 @@ const images = photos.map(({ src, alt, cutout }, i) => ({
   widths: [400, 750, 1100, 1500, 2100, 2800].filter((w) => w <= src.width),
   sizes: sizes(shares[i]!),
 }));
-const shared = { quality: 85, loading: eager ? 'eager' : 'lazy', 'data-fade': gallery ? '' : undefined } as const;
+const shared = { quality: 85, loading: eager ? 'eager' : 'lazy', 'data-fade': enlarge ? '' : undefined } as const;
 ---
 
-<div class:list={['row', { half, full, gallery }]} style={`--columns: ${columns}`}>
+<div class:list={['row', { half, full, enlarge }]} style={`--columns: ${columns}`}>
   {
     images.map((image) => {
       const photo = <Image {...image} {...shared} />;
-      return gallery ? (
+      return enlarge ? (
         <button type="button" aria-pressed="false" data-enlarge={sizes(1)}>
           {photo}
         </button>
@@ -95,11 +95,11 @@ const shared = { quality: 85, loading: eager ? 'eager' : 'lazy', 'data-fade': ga
       margin-top: calc(var(--gap) - 36px);
     }
     /* In line with the text and buttons, until a photo is enlarged to the screen's edges. */
-    .gallery {
+    .enlarge {
       width: 100%;
       margin-inline: 0;
     }
-    .gallery.half {
+    .enlarge.half {
       width: calc((100% - var(--gap)) / 2);
     }
     [aria-pressed='true'] {
