@@ -13,6 +13,8 @@ export default defineConfig({
       DB: bindings.d1({ name: 'owen-stock', id: D1_ID }),
       /** At most 30 basket requests a minute per basket (src/pages/api/hold.ts). */
       HOLD_LIMIT: bindings.rateLimit({ namespace: '1001', simple: { limit: 30, period: 60 } }),
+      /** At most 10 new holds a minute from one network address, however many basket ids it makes up. */
+      ADD_LIMIT: bindings.rateLimit({ namespace: '1002', simple: { limit: 10, period: 60 } }),
     },
   },
 });

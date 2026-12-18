@@ -4,6 +4,7 @@ import { env as workerEnv } from 'cloudflare:workers';
 export type Env = {
   DB: D1Database;
   HOLD_LIMIT: RateLimit;
+  ADD_LIMIT: RateLimit;
 };
 
 export const env = workerEnv as unknown as Env;

@@ -30,10 +30,13 @@ export const POST: APIRoute = async ({ request }) => {
   )
     return json({ error: 'bad request' }, 400);
 
-  const { success } = await env.HOLD_LIMIT.limit({ key: basket });
-  if (!success) return json({ error: 'too many requests' }, 429);
-
   const { now, scope } = testOverrides(request);
+  // Basket ids are made up by the browser, so new holds are also limited per network address
+  // (counted by Cloudflare, not stored). In browser tests each test counts as its own address.
+  const address = scope || request.headers.get('cf-connecting-ip') || 'unknown';
+  const limits = [env.HOLD_LIMIT.limit({ key: basket }), ...(action === 'add' ? [env.ADD_LIMIT.limit({ key: address })] : [])];
+  if (!(await Promise.all(limits)).every((l) => l.success)) return json({ error: 'too many requests' }, 429);
+
   const keys = scoped(scope);
   const known = await onSale();
   const wanted = [...new Set(slugs as string[])];

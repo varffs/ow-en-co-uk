@@ -79,3 +79,16 @@ test("your own cushion isn't shown as taken to you", async ({ browser }) => {
   await page.goto('shop/');
   await expect(page.locator(`a[href$="/${A.slug}/"]`)).not.toContainText('In a basket');
 });
+
+test('one address can only start a few holds a minute, whatever basket ids it makes up', async ({ request }) => {
+  const statuses: number[] = [];
+  for (let i = 0; i < 11; i++) {
+    const response = await request.post('api/hold/', {
+      data: { basket: `made-up-basket-${String(i).padStart(4, '0')}`, action: 'add', slugs: [A.slug] },
+      headers: scope(test.info().testId),
+    });
+    statuses.push(response.status());
+  }
+  expect(statuses.slice(0, 10).every((s) => s === 200)).toBe(true);
+  expect(statuses[10]).toBe(429);
+});
