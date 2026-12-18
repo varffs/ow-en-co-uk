@@ -11,4 +11,6 @@ const { slug, name } = Astro.props;
 <div data-fade>
   <button class="button" type="button" data-add={slug} data-name={name}>Add to basket</button>
   <a class="button" href={url('/basket/')} data-added={slug} hidden>In your basket</a>
+  <!-- Filled in by basket-ui.ts when the cushion is in someone else's basket, or sold since the build. -->
+  <p data-unavailable={slug} hidden></p>
 </div>

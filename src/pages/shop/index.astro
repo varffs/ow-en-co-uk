@@ -25,7 +25,7 @@ const photo = {
         const [first, second] = images;
         return (
           <li>
-            <a href={url(`/shop/${slug}/`)} class:list={[{ swaps: second, sold }]}>
+            <a href={url(`/shop/${slug}/`)} class:list={[{ swaps: second, sold }]} data-tile={slug} data-sold={sold || undefined}>
               <span class="visually-hidden">{name}. </span>
               <Image
                 class="cutout"
@@ -35,7 +35,7 @@ const photo = {
                 {...photo}
               />
               {second && <Image class="cutout" src={second.src} alt="" loading="lazy" {...photo} />}
-              {sold && <span class="tag">Sold</span>}
+              {sold ? <span class="tag">Sold</span> : <span class="tag" data-live-tag hidden />}
             </a>
           </li>
         );

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { price, products, sold } from './data';
 
 const pair = products.find((p) => p.images.length > 1 && p.status === 'available')!;
@@ -10,7 +11,7 @@ const menu = (page: Page, name: string) => page.locator('header').getByRole('lin
 test('grid links to every cushion and marks the sold one', async ({ page }) => {
   await page.goto('shop/');
   await expect(page.locator('.grid a')).toHaveCount(products.length);
-  await expect(page.locator('.tag')).toHaveCount(products.filter((p) => p.status === 'sold').length);
+  await expect(page.locator('.tag:visible')).toHaveCount(products.filter((p) => p.status === 'sold').length);
   if (sold) await expect(page.locator(`a[href$="/${sold.slug}/"]`)).toContainText('Sold');
 });
 

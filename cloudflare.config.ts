@@ -11,6 +11,8 @@ export default defineConfig({
     env: {
       /** Holds, checkout reservations and sales (see migrations/). */
       DB: bindings.d1({ name: 'owen-stock', id: D1_ID }),
+      /** At most 30 basket requests a minute per basket (src/pages/api/hold.ts). */
+      HOLD_LIMIT: bindings.rateLimit({ namespace: '1001', simple: { limit: 30, period: 60 } }),
     },
   },
 });

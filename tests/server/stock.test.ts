@@ -5,6 +5,7 @@ import {
   availability,
   expire,
   hold,
+  heldBy,
   markTold,
   pendingWordPress,
   release,
@@ -50,6 +51,12 @@ describe('holds', () => {
     await reserve(db, A, ['c1'], 'sess_1', T + 30 * 60_000, T);
     await sell(db, 'sess_1');
     expect(await hold(db, B, ['c1'], T + 365 * 24 * 3600_000)).toEqual({ held: [], lost: ['c1'] });
+  });
+  test('heldBy counts a basket’s live holds and checkouts', async () => {
+    await hold(db, A, ['c1', 'c2'], T);
+    await hold(db, A, ['old'], T - HOLD_MS - 1);
+    await hold(db, B, ['c3'], T);
+    expect((await heldBy(db, A, T)).sort()).toEqual(['c1', 'c2']);
   });
   test('release only drops your own hold', async () => {
     await hold(db, A, ['c1'], T);

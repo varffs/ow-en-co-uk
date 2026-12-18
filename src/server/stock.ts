@@ -47,6 +47,15 @@ export async function hold(db: D1Database, basket: string, slugs: string[], now:
   return { held, lost };
 }
 
+/** Cushions this basket holds or is checking out right now. */
+export async function heldBy(db: D1Database, basket: string, now: number): Promise<string[]> {
+  const { results } = await db
+    .prepare("SELECT slug FROM stock WHERE basket = ? AND state != 'sold' AND until >= ?")
+    .bind(basket, now)
+    .all<{ slug: string }>();
+  return results.map((r) => r.slug);
+}
+
 /** Lets go of a cushion this basket holds. Anyone else's hold, a checkout or a sale is left alone. */
 export async function release(db: D1Database, basket: string, slug: string) {
   await db.prepare("DELETE FROM stock WHERE slug = ? AND basket = ? AND state = 'held'").bind(slug, basket).run();

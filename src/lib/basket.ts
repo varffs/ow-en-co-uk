@@ -57,3 +57,20 @@ export function createBasketStore(getStorage: () => Storage) {
     },
   };
 }
+
+const ID_KEY = 'owen-basket-id';
+let memoryId: string | undefined;
+
+/** This browser's basket id, for holding cushions on the server. Random, made once, kept with the basket. */
+export function basketId(getStorage: () => Storage): string {
+  try {
+    const storage = getStorage();
+    const saved = storage.getItem(ID_KEY);
+    if (saved && /^[A-Za-z0-9_-]{16,64}$/.test(saved)) return saved;
+    const id = crypto.randomUUID();
+    storage.setItem(ID_KEY, id);
+    return id;
+  } catch {
+    return (memoryId ??= crypto.randomUUID());
+  }
+}

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   addToBasket,
+  basketId,
   createBasketStore,
   formatPrice,
   parseBasket,
@@ -63,5 +64,21 @@ describe('createBasketStore', () => {
     });
     store.write(['a']);
     expect(store.read(cat)).toEqual(['a']);
+  });
+});
+
+describe('basketId', () => {
+  test('makes one id and keeps it', () => {
+    const data = new Map<string, string>();
+    const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) } as Storage;
+    const id = basketId(() => storage);
+    expect(id).toMatch(/^[A-Za-z0-9_-]{16,64}$/);
+    expect(basketId(() => storage)).toBe(id);
+  });
+  test('still gives an id when storage is blocked', () => {
+    const blocked = () => {
+      throw new Error('blocked');
+    };
+    expect(basketId(blocked)).toMatch(/^[A-Za-z0-9_-]{16,64}$/);
   });
 });

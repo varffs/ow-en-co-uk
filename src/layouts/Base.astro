@@ -20,7 +20,7 @@ const {
   description = 'Ow. En. is a tiny brand working out of Dorset, making sheepskin cushions in house.',
   footer = true,
 } = Astro.props;
-const catalogue = (await getProducts()).map(({ slug, price, sold }) => ({ slug, price, sold }));
+const catalogue = (await getProducts()).map(({ slug, name, price, sold }) => ({ slug, name, price, sold }));
 ---
 
 <!doctype html>
