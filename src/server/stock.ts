@@ -7,7 +7,13 @@ export const HOLD_MS = 20 * 60_000;
 /** Extra time a checkout reservation outlives its Stripe session, so a late payment still lands. */
 export const RESERVE_GRACE_MS = 5 * 60_000;
 
-type Row = { slug: string; state: 'held' | 'reserved' | 'sold'; basket: string | null; until: number | null };
+type Row = {
+  slug: string;
+  state: 'held' | 'reserved' | 'sold';
+  basket: string | null;
+  session: string | null;
+  until: number | null;
+};
 
 const placeholders = (n: number) => Array.from({ length: n }, () => '?').join(', ');
 
