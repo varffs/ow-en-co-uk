@@ -63,7 +63,7 @@ function settle(el: Element, prop: Prop, to: string, duration: number, from?: st
 
 /** The menu, basket and footer stay on screen between pages and change colour with the background. */
 const CHROME = ['header nav', 'header [data-basket-link]', 'footer'];
-let chromeColours: (string | undefined)[] = [];
+let chromeColours: (string | null)[] = [];
 const chrome = () => CHROME.map((selector) => document.querySelector<HTMLElement>(selector));
 
 document.addEventListener('astro:before-preparation', (event) => {
