@@ -92,3 +92,15 @@ test('one address can only start a few holds a minute, whatever basket ids it ma
   expect(statuses.slice(0, 10).every((s) => s === 200)).toBe(true);
   expect(statuses[10]).toBe(429);
 });
+
+test('renewing counts toward the address limit when it takes new cushions', async ({ request }) => {
+  const statuses: number[] = [];
+  for (let i = 0; i < 11; i++) {
+    const response = await request.post('api/hold/', {
+      data: { basket: `made-up-basket-${String(i).padStart(4, '0')}`, action: 'renew', slugs: [A.slug] },
+      headers: scope(test.info().testId),
+    });
+    statuses.push(response.status());
+  }
+  expect(statuses[10]).toBe(429);
+});

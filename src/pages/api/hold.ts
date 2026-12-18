@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { onSale } from '../../server/catalogue';
 import { env } from '../../server/env';
-import { body, json, scoped, testOverrides } from '../../server/request';
+import { addressKey, body, json, scoped, testOverrides } from '../../server/request';
 import { heldBy, hold, release } from '../../server/stock';
 
 export const prerender = false;
@@ -30,13 +30,10 @@ export const POST: APIRoute = async ({ request }) => {
   )
     return json({ error: 'bad request' }, 400);
 
-  const { now, scope } = testOverrides(request);
-  // Basket ids are made up by the browser, so new holds are also limited per network address
-  // (counted by Cloudflare, not stored). In browser tests each test counts as its own address.
-  const address = scope || request.headers.get('cf-connecting-ip') || 'unknown';
-  const limits = [env.HOLD_LIMIT.limit({ key: basket }), ...(action === 'add' ? [env.ADD_LIMIT.limit({ key: address })] : [])];
-  if (!(await Promise.all(limits)).every((l) => l.success)) return json({ error: 'too many requests' }, 429);
+  const { success } = await env.HOLD_LIMIT.limit({ key: basket });
+  if (!success) return json({ error: 'too many requests' }, 429);
 
+  const { now, scope } = testOverrides(request);
   const keys = scoped(scope);
   const known = await onSale();
   const wanted = [...new Set(slugs as string[])];
@@ -48,8 +45,16 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ held: [], lost: [] });
   }
 
-  // Room left under the limit, counting what this basket already has but did not ask about.
   const already = (await heldBy(env.DB, basket, now)).filter(keys.mine).map(keys.slug);
+  // Basket ids are made up by the browser, so anything that would start a new hold (add, or a renew
+  // after a hold ran out) is also limited per network address: counted by Cloudflare, not stored.
+  // In browser tests each test counts as its own address.
+  if (valid.some((s) => !already.includes(s))) {
+    const address = scope || addressKey(request.headers.get('cf-connecting-ip') || 'unknown');
+    if (!(await env.ADD_LIMIT.limit({ key: address })).success) return json({ error: 'too many requests' }, 429);
+  }
+
+  // Room left under the limit, counting what this basket already has but did not ask about.
   const room = Math.max(0, MAX_HELD - already.filter((s) => !valid.includes(s)).length);
   const allowed = valid.slice(0, room);
   const result = await hold(env.DB, basket, allowed.map(keys.key), now);

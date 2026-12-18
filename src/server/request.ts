@@ -34,3 +34,16 @@ export async function body(request: Request): Promise<Record<string, unknown> | 
     return undefined;
   }
 }
+
+/**
+ * What to count rate limits against: an IPv4 address, or an IPv6 address's /64 network, since one
+ * IPv6 connection usually has a whole /64 of addresses to choose from.
+ */
+export function addressKey(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const [head = '', tail = ''] = ip.split('::');
+  const left = head ? head.split(':') : [];
+  const right = ip.includes('::') ? (tail ? tail.split(':') : []) : [];
+  const groups = ip.includes('::') ? [...left, ...Array(8 - left.length - right.length).fill('0'), ...right] : left;
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '').toLowerCase()).join(':')}::/64`;
+}
