@@ -1,6 +1,6 @@
 # Ow. En. live shop: CMS, checkout and hosting
 
-Status: draft for Patrick's approval, after a builder review. Follows the prototype (`2026-12-17-owen-prototype-design.md`), which
+Status: approved by Patrick 2026-12-18. Follows the prototype (`2026-12-17-owen-prototype-design.md`), which
 is now signed off as the front end.
 
 ## Why
@@ -138,7 +138,7 @@ WordPress (Patrick's server)        GitHub repo + Actions             Cloudflare
 - If `/api/hold` cannot be reached, the cushion is added in the browser as now and checkout does the check.
 - To stop one person holding the whole shop, a basket can hold a limited number of cushions and holds are
   rate-limited (numbers left to the builder).
-- Proposal, to confirm: 20 minutes, renewed on each page view.
+- Confirmed by Patrick: 20 minutes, renewed on each page view.
 
 ## Who decides what is sold
 
