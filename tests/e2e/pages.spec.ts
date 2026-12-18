@@ -113,3 +113,9 @@ test('every page but the home page links to the terms and privacy pages at the f
   await page.locator('footer').getByRole('link', { name: 'Terms' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms and conditions,');
 });
+
+test('api is live', async ({ request }) => {
+  const response = await request.get('api/health/');
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toEqual({ ok: true, db: true });
+});

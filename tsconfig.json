@@ -1,1 +1,6 @@
-{ "extends": "astro/tsconfigs/strict", "include": [".astro/types.d.ts", "**/*"], "exclude": ["dist", "raw"], "compilerOptions": { "types": ["node"] } }
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", ".cloudflare/types/index.d.ts", "**/*"],
+  "exclude": ["dist", "raw", ".cloudflare/state"],
+  "compilerOptions": { "types": ["node"] }
+}

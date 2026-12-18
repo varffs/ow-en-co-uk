@@ -21,7 +21,7 @@ function relayout(gallery: Element) {
   let previous: HTMLElement | undefined;
   groups.forEach((group, i) => {
     const row = rows[i] ?? (template.cloneNode(false) as HTMLElement);
-    if (!row.isConnected) previous!.after(row);
+    if (!row.isConnected) previous!.insertAdjacentElement('afterend', row);
     const single = group.length === 1;
     row.classList.toggle('full', single && alone(group[0]!));
     row.classList.toggle('half', single && !alone(group[0]!));

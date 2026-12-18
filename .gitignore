@@ -7,3 +7,6 @@ playwright-report
 .superpowers
 .DS_Store
 .claude/settings.local.json
+.cloudflare/
+.dev.vars
+.secrets

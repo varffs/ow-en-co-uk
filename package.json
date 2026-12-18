@@ -7,21 +7,25 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "cf workers types && astro check && astro build",
     "preview": "astro preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "photos": "node scripts/process-photos.mjs"
+    "photos": "node scripts/process-photos.mjs",
+    "db:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
     "@fontsource-variable/inter": "^5.3.2",
     "astro": "^7.5.2",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
+    "cf": "^1.2.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

@@ -1,0 +1,42 @@
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  # Sent by WordPress after an edit and by the Worker after a sale (see README).
+  repository_dispatch:
+    types: [rebuild]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Queued rebuilds wait their turn rather than cancelling a deploy half way.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      OWEN_D1_ID: ${{ secrets.OWEN_D1_ID }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      # Until Cloudflare is set up (README, "Setting up Cloudflare"), the build is checked but not deployed.
+      - name: Apply database migrations
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx cf d1 migrations apply "$OWEN_D1_ID"
+      - name: Deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx cf deploy --prebuilt --message "${{ github.event_name }} ${{ github.sha }}"
