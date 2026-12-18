@@ -174,7 +174,7 @@ for (const [width, height] of [[393, 660], [375, 553], [430, 740], [834, 1090]] 
   });
 }
 
-test('each photo shows plain, takes the light logo, then both fade out to the logo alone', async ({ page }) => {
+test('each photo shows plain, takes the light logo, then both fade out before the next', async ({ page }) => {
   await page.addInitScript(() => {
     const log = ((window as any).log = [] as [number, string][]);
     const state = () =>
@@ -194,11 +194,12 @@ test('each photo shows plain, takes the light logo, then both fade out to the lo
   await expect(page.locator(`${active} .logo`)).toHaveCSS('opacity', '0');
   await page.waitForTimeout(6000);
   const log: [number, string][] = await page.evaluate(() => (window as any).log);
-  const states = log.map(([, s]) => s);
+  const states = log.map(([, s]) => s).filter((s) => s !== 'logo');
   const from = states.indexOf('0:is-active');
-  expect(states.slice(from, from + 5)).toEqual(['0:is-active', '0:is-active+is-marked', '0:is-marked', 'logo', expect.stringMatching(/^\d:is-active$/)]);
-  // The logo has the screen to itself for a moment before the next photo.
-  const alone = log.find(([, s]) => s === 'logo' && log.indexOf(log.find(([, x]) => x === '0:is-marked')!) < log.findIndex(([, x]) => x === s))!;
-  const next = log[log.indexOf(alone) + 1]!;
-  expect(next[0] - alone[0]).toBeGreaterThan(300);
+  expect(states.slice(from, from + 4)).toEqual(['0:is-active', '0:is-active+is-marked', '0:is-marked', expect.stringMatching(/^\d:is-active$/)]);
+  // The next photo starts as soon as the last has faded out, with no pause in between.
+  const leaving = log.find(([, x]) => x === '0:is-marked')!;
+  const next = log.find(([t, x]) => t > leaving[0] && /^\d:is-active$/.test(x))!;
+  expect(next[0] - leaving[0]).toBeGreaterThan(1250);
+  expect(next[0] - leaving[0]).toBeLessThan(1450);
 });

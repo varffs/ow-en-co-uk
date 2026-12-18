@@ -1,21 +1,19 @@
 import { nextReady } from '../lib/slides';
 
 // Each photo: fades in over the logo, plain; the light logo fades in on top of it;
-// the two fade out together, back to the logo alone; then the next photo.
+// the two fade out together, back to the logo; then straight on to the next photo.
 // Timings in milliseconds. The fades themselves are set in index.astro.
 
 /** How long the logo has the screen to itself before the first photo, loading time included. */
 const LOGO_ALONE = 1250;
 /** From the photo starting to fade in until the light logo starts to appear. */
 const PHOTO = 3000;
-/** The light logo fading in (700ms in index.astro), and a moment with it in place. */
+/** The light logo fading in (index.astro). The photo starts to fade out as soon as it is in. */
 const MARKED = 1000;
-/** The photo and light logo fading out together (index.astro). */
-const FADE_OUT = 1000;
-/** The logo alone between one photo and the next. */
-const BETWEEN = 500;
+/** The photo and light logo fading out together (index.astro). The next photo follows at once. */
+const FADE_OUT = 1300;
 /** One whole turn, used to pace loading. */
-const HOLD = PHOTO + MARKED + FADE_OUT + BETWEEN;
+const HOLD = PHOTO + MARKED + FADE_OUT;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -76,7 +74,6 @@ function start(stage: HTMLElement) {
       stage.classList.remove('has-photo', 'is-wide');
       if (!(await pause(FADE_OUT))) return;
       slide.classList.remove('is-marked');
-      if (!(await pause(BETWEEN))) return;
     }
   };
 
